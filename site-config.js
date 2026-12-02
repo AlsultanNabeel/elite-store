@@ -1,0 +1,103 @@
+// ============================================================================
+// Everything that identifies this store lives here.
+//
+// Texts, WhatsApp, payment, delivery areas, offers, the daily strip and the FAQ
+// are all edited from the admin panel (Settings) and stored in Firestore. The
+// values below are only fallbacks shown if the database doesn't answer.
+// ============================================================================
+
+window.SITE = {
+  // Identity
+  name: "إيليت",
+  latin: "Elite Food",
+  brand: "Elite Food",       // shown instead of a photo when a product has none
+  emoji: "🫒",               // first line of WhatsApp messages
+  tagline: "خبز حبة كاملة صحي، وأفوكادو وفواكه مختارة — توصيل لحد بابك في ٦ أكتوبر.",
+
+  // Google / WhatsApp preview texts. The store name is prefixed at build time.
+  headline: "خبز صحي وفواكه طازة — توصيل في ٦ أكتوبر",
+  ogHeadline: "خبز حبة كاملة وأفوكادو وفواكه طازة",
+  description: "خبز حبة كاملة صحي، أفوكادو بجودة عالية وسعر منافس، تفاح وجوافة ورمان. توصيل في ٦ أكتوبر: الأحياء، غرب سوميد، المتميز وما حولها. الدفع عند الاستلام أو فودافون كاش.",
+  ogDescription: "خبز حبة كاملة صحي وفواكه طازة، توصيل في ٦ أكتوبر والدفع عند الاستلام.",
+  about: "خبز صحي وفواكه طازة في ٦ أكتوبر",
+  city: "6th of October City",
+
+  // Links
+  url: "https://alsultannabeel.github.io/elite-store",
+  base: "/elite-store",
+  fonts: "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap",
+
+  // Contact (fallbacks — real values come from the admin panel)
+  whatsapp: "201096945066",
+  vodafone: "01096945066",
+  currency: "EGP",
+
+  // Order number prefix — must differ from the other stores on this Firebase
+  orderPrefix: "EF",
+
+  // All stores share one Firebase project; each has its own collections
+  col: {
+    products: "elite_products",
+    offers: "elite_offers",
+    settings: "elite_settings",
+    orders: "elite_orders"
+  }
+};
+
+// Fallback delivery areas (real list + fees come from Settings → Delivery)
+window.AREAS_FALLBACK = "الأحياء=0\nغرب سوميد=0\nالمتميز=0";
+
+window.orderNumber = function (id) {
+  return (window.SITE.orderPrefix || "EF") + "-" + String(id || "").slice(-6).toUpperCase();
+};
+
+// The build script reads this file too, so the browser and the build share one slugify
+window.slugify = function (name, id) {
+  const base = String(name || "")
+    .trim()
+    .replace(/[ً-ْٰ]/g, "")
+    .replace(/[^\p{L}\p{N}\s-]/gu, "")
+    .replace(/\s+/g, "-")
+    .slice(0, 60)
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  const suffix = String(id || "").slice(0, 6);
+  return (base ? base + "-" + suffix : suffix) || "product";
+};
+
+// "3 كيلو", "5 رغيف" — unit text comes from the product
+window.qtyLabel = function (qty, unit) {
+  return Number(qty || 0).toLocaleString("ar-EG") + (unit ? " " + unit : "");
+};
+
+// Parse "name=fee" lines into { name: fee }
+window.parseAreas = function (text) {
+  const out = [];
+  String(text || "").split(/\n+/).forEach(function (line) {
+    const m = /^\s*(.+?)\s*(?:[=:]\s*(\d+))?\s*$/.exec(line);
+    if (m && m[1]) out.push({ name: m[1].trim(), fee: m[2] ? Number(m[2]) : null });
+  });
+  return out;
+};
+
+// Is an offer live right now? (startsAt/endsAt are millis or null)
+window.offerLive = function (o, now) {
+  now = now || Date.now();
+  if (!o || o.published === false) return false;
+  if (o.startsAt && now < o.startsAt) return false;
+  if (o.endsAt && now >= o.endsAt) return false;
+  return true;
+};
+
+// Daily strip: today's dated items; otherwise undated items; otherwise the latest past dated one
+window.pickTips = function (tips, today) {
+  const list = (Array.isArray(tips) ? tips : []).filter(function (t) { return t && t.text; });
+  today = today || new Date().toISOString().slice(0, 10);
+  const dated = list.filter(function (t) { return t.date; });
+  const todays = dated.filter(function (t) { return t.date === today; });
+  if (todays.length) return todays;
+  const undated = list.filter(function (t) { return !t.date; });
+  if (undated.length) return undated;
+  const past = dated.filter(function (t) { return t.date < today; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  return past.length ? [past[0]] : [];
+};

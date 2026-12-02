@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إيليت</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6F1E6">
+<link rel="icon" href="/elite-store/assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/elite-store/assets/style.css">
+</head>
+<body>
+
+<nav class="nav is-stuck" id="nav">
+  <a href="/elite-store/" class="nav__brand"><img src="/elite-store/assets/logo.png" alt="" width="46" height="46"><span data-brand>Elite Food</span></a>
+  <div class="nav__links" id="navLinks">
+    <a href="/elite-store/#catalog">المنتجات</a>
+    <a href="/elite-store/#delivery">التوصيل والدفع</a>
+    <a href="/elite-store/order.html">تتبّع طلبك</a>
+  </div>
+  <button type="button" class="nav__cart" data-cart-open>السلة <b data-cart-count hidden></b></button>
+  <button class="nav__burger" id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+
+<main class="wrap" id="out"><p class="state" style="padding:80px 0;">لحظة واحدة…</p></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="/elite-store/firebase-config.js"></script>
+<script src="/elite-store/site-config.js"></script>
+<script src="/elite-store/assets/common.js"></script>
+<script src="/elite-store/assets/render.js"></script>
+<script src="/elite-store/assets/cart.js"></script>
+<script>
+/* Product pages are built every hour. A product added a minute ago has no page
+   yet, so it's rendered here straight from the database instead of a 404. */
+(function () {
+  var out = document.getElementById("out");
+  var base = "/elite-store";
+
+  function notFound() {
+    out.innerHTML = '<div class="co__empty" style="padding:80px 0;"><h1>الصفحة دي مش موجودة</h1>' +
+      "<p>يمكن المنتج اتشال أو الرابط فيه غلطة.</p>" +
+      '<a class="btn btn--solid" href="' + base + '/#catalog">شوف المنتجات</a></div>';
+  }
+
+  var m = /\/p\/([^/]+)\/?$/.exec(decodeURIComponent(location.pathname));
+  if (!m) { notFound(); return; }
+  var wanted = m[1];
+
+  function show(doc, images) {
+    var d = doc.data() || {};
+    var p = {
+      id: doc.id, name: d.name || "", price: Number(d.price) || 0, compareAt: Number(d.compareAt) || 0,
+      unit: d.unit || "", minQty: Math.max(1, Number(d.minQty) || 1), note: d.note || "", desc: d.desc || "",
+      emoji: d.emoji || "", stock: d.stock === "out" ? "out" : "in", qty: typeof d.qty === "number" ? d.qty : null
+    };
+    document.title = p.name + " | " + storeName();
+    var gallery = images.length
+      ? '<div class="pd__main"><img id="pdMain" src="' + esc(images[0]) + '" alt="' + esc(p.name) + '"></div>' +
+        (images.length > 1 ? '<div class="pd__thumbs">' + images.map(function (s, i) {
+          return '<button type="button" data-src="' + esc(s) + '" aria-current="' + (i === 0) + '"><img src="' + esc(s) + '" alt=""></button>';
+        }).join("") + "</div>" : "")
+      : '<div class="pd__main"><span class="card__empty">' + esc(p.emoji || brandName()) + "</span></div>";
+    var ask = "السلام عليكم، استفسار عن " + p.name + "\n" + location.href;
+
+    out.innerHTML = '<article class="pd"><div class="pd__gallery">' + gallery + "</div><div>" +
+      '<nav class="pd__crumb"><a href="' + base + '/">الرئيسية</a> ← <a href="' + base + '/#catalog">المنتجات</a></nav>' +
+      "<h1>" + esc(p.name) + "</h1>" +
+      '<div class="pd__price">' + render.money(p.price) + (p.unit ? " <small>/ " + esc(p.unit) + "</small>" : "") +
+        (p.compareAt > p.price ? "<del>" + render.money(p.compareAt) + "</del>" : "") + "</div>" +
+      (p.note ? '<p class="pd__note">' + esc(p.note) + "</p>" : "") +
+      (p.desc ? '<p class="pd__desc">' + esc(p.desc) + "</p>" : "") +
+      render.buyBox({ id: p.id, type: "p", name: p.name, price: p.price, unit: p.unit, min: p.minQty,
+        max: p.qty, out: p.stock === "out", thumb: images[0] || "", emoji: p.emoji, slug: wanted })
+        .replace('class="card__actions"', 'class="card__actions pd__buy"') +
+      '<a class="btn btn--wa btn--block" style="margin-top:10px;" data-wa data-wa-text="' + esc(ask) + '" href="#" target="_blank" rel="noopener">استفسار على واتساب</a>' +
+      "</div></article>";
+    bindWhatsApp();
+    var thumbs = out.querySelectorAll(".pd__thumbs button");
+    var main = document.getElementById("pdMain");
+    thumbs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        main.src = b.dataset.src;
+        thumbs.forEach(function (x) { x.setAttribute("aria-current", String(x === b)); });
+      });
+    });
+  }
+
+  try {
+    firebase.initializeApp(window.firebaseConfig);
+    var COL = firebase.firestore().collection(SITE.col.products);
+    COL.where("published", "==", true).where("slug", "==", wanted).limit(1).get()
+      .then(function (snap) {
+        if (snap.empty) { notFound(); return; }
+        var doc = snap.docs[0];
+        var cover = (doc.data() || {}).thumb || "";
+        return COL.doc(doc.id).collection("assets").get().then(function (a) {
+          var imgs = a.docs.map(function (x) { return x.data() || {}; })
+            .sort(function (x, y) { return (x.order || 0) - (y.order || 0); })
+            .map(function (x) { return x.data; }).filter(Boolean);
+          show(doc, imgs.length ? imgs : (cover ? [cover] : []));
+        }, function () { show(doc, cover ? [cover] : []); });
+      })
+      .catch(notFound);
+  } catch (e) { notFound(); }
+})();
+</script>
+</body>
+</html>

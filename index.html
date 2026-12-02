@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- BUILD:SEO -->
+<title>إيليت | خبز صحي وفواكه طازة — توصيل في ٦ أكتوبر</title>
+<meta name="description" content="إيليت — خبز حبة كاملة صحي، أفوكادو بجودة عالية وسعر منافس، تفاح وجوافة ورمان. توصيل في ٦ أكتوبر: الأحياء، غرب سوميد، المتميز وما حولها. الدفع عند الاستلام أو فودافون كاش.">
+<meta property="og:site_name" content="إيليت">
+<meta property="og:title" content="إيليت | خبز حبة كاملة وأفوكادو وفواكه طازة">
+<meta property="og:description" content="خبز حبة كاملة صحي وفواكه طازة، توصيل في ٦ أكتوبر والدفع عند الاستلام.">
+<!-- /BUILD:SEO -->
+<meta name="theme-color" content="#F6F1E6">
+<link rel="canonical" href="https://alsultannabeel.github.io/elite-store/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:url" content="https://alsultannabeel.github.io/elite-store/">
+<meta property="og:image" content="https://alsultannabeel.github.io/elite-store/assets/og-cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<!-- BUILD:JSONLD -->
+</head>
+<body>
+
+<a href="#catalog" class="sr-only">تخطي إلى المنتجات</a>
+
+<div class="strip" id="strip" aria-label="معلومة اليوم">
+  <div class="strip__track">
+    <span>توصيل في ٦ أكتوبر</span><span>الدفع عند الاستلام</span><span>خبز طازة كل يوم</span>
+    <span>توصيل في ٦ أكتوبر</span><span>الدفع عند الاستلام</span><span>خبز طازة كل يوم</span>
+  </div>
+</div>
+
+<nav class="nav" id="nav">
+  <a href="./" class="nav__brand"><img src="assets/logo.png" alt="" width="46" height="46"><span data-brand>Elite Food</span></a>
+  <div class="nav__links" id="navLinks">
+    <a href="#offers" data-offers-link hidden>العروض</a>
+    <a href="#catalog">المنتجات</a>
+    <a href="#story" data-about-link>عن إيليت</a>
+    <a href="#delivery">التوصيل والدفع</a>
+    <a href="order.html">تتبّع طلبك</a>
+  </div>
+  <button type="button" class="nav__cart" data-cart-open>السلة <b data-cart-count hidden></b></button>
+  <button class="nav__burger" id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero__inner">
+    <div>
+      <span class="hero__kicker" data-txt="heroKicker">🫒 طازة كل يوم في ٦ أكتوبر</span>
+      <h1 data-txt="heroTitle">أكل صحي… من غير ما تتعب</h1>
+      <p class="hero__tagline" data-txt="heroTagline">خبز حبة كاملة صحي، وأفوكادو وفواكه مختارة — توصيل لحد بابك في ٦ أكتوبر.</p>
+      <div class="hero__actions">
+        <a href="#catalog" class="btn btn--solid">اطلب دلوقتي</a>
+        <a class="btn btn--ghost" data-wa href="#" target="_blank" rel="noopener">كلّمنا واتساب</a>
+      </div>
+    </div>
+    <div class="hero__logo"><img src="assets/logo.png" alt="Elite Food" width="380" height="380"></div>
+  </div>
+</header>
+
+<main>
+  <section class="section section--tight" id="offers" hidden>
+    <div class="wrap">
+      <div class="shead reveal">
+        <span class="eyebrow">Offers</span>
+        <h2 data-txt="offersTitle">عروض إيليت</h2>
+        <p data-txt="offersText">عروض بتتغيّر — الحق قبل ما تخلص.</p>
+      </div>
+      <div class="offers" id="offersGrid"></div>
+      <div class="grid" id="salesGrid" style="margin-top:20px;" hidden></div>
+    </div>
+  </section>
+
+  <section class="section section--cream" id="catalog">
+    <div class="wrap">
+      <div class="shead reveal">
+        <span class="eyebrow">Our Products</span>
+        <h2 data-txt="catalogTitle">منتجاتنا</h2>
+        <p data-txt="catalogText">اختار الكمية واضغط «أضف للسلة» — وبس.</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="الأقسام"></div>
+      <div class="grid" id="grid">
+        <!-- BUILD:PRODUCTS -->
+        <p class="state">لحظة واحدة…</p>
+        <!-- /BUILD:PRODUCTS -->
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="story">
+    <div class="wrap story reveal">
+      <div>
+        <span class="eyebrow">Our Story</span>
+        <h2 data-txt="aboutTitle">من مطبخنا لبيتك</h2>
+        <div data-txt="aboutText" data-txt-html>
+          <p>بدأنا إيليت لأننا كنا بندوّر على خبز صحي بجد، من حبة كاملة، ومن غير أي إضافات — وما لقيناش. فعملناه بإيدينا.</p>
+          <p>ومع الخبز بنختار أفوكادو وفواكه بنفسنا كل يوم، بأحسن جودة وسعر منافس، وبنوصلها لحد بابك.</p>
+        </div>
+      </div>
+      <div class="story__stats">
+        <div><b data-txt="stat1Value">١٠٠٪</b><small data-txt="stat1Label">حبة كاملة</small></div>
+        <div><b data-txt="stat2Value">كل يوم</b><small data-txt="stat2Label">خبز طازة</small></div>
+        <div><b data-txt="stat3Value">٦ أكتوبر</b><small data-txt="stat3Label">بنوصل لحد البيت</small></div>
+        <div><b data-txt="stat4Value">كاش</b><small data-txt="stat4Label">ادفع عند الاستلام</small></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><div class="kufiya-rule"></div></div>
+
+  <section class="section" id="delivery">
+    <div class="wrap">
+      <div class="shead reveal">
+        <span class="eyebrow">Delivery</span>
+        <h2>التوصيل والدفع</h2>
+      </div>
+      <div class="info reveal">
+        <div class="info__box">
+          <h3>🛵 مناطق التوصيل</h3>
+          <ul data-areas></ul>
+          <p class="co__free" data-free-ship hidden style="margin:12px 0 0;"></p>
+        </div>
+        <div class="info__box">
+          <h3>⏰ مواعيد التوصيل</h3>
+          <div data-txt="deliveryText" data-txt-html><p>بنوصل في نفس اليوم للطلبات قبل الساعة ٢ الظهر، وبعدها بنوصل تاني يوم الصبح.</p></div>
+        </div>
+        <div class="info__box">
+          <h3>💵 الدفع</h3>
+          <div class="pay__row" data-pay-row="cod"><span>كاش عند الاستلام</span></div>
+          <div class="pay__row" data-pay-row="vodafone">
+            <span>فودافون كاش</span>
+            <span class="pay__val"><b data-pay-vodafone>01096945066</b><button type="button" class="pay__copy">نسخ</button></span>
+          </div>
+          <p class="pay__note" data-pay-note hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cream" id="faq">
+    <div class="wrap">
+      <div class="shead reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>أسئلة بتتكرر</h2>
+      </div>
+      <div class="faq reveal" id="faqList">
+        <details><summary>الخبز فيه سكر أو مواد حافظة؟</summary><p>لأ، خبز حبة كاملة طبيعي من غير مواد حافظة.</p></details>
+        <details><summary>سعر الأفوكادو ليه بيتغيّر؟</summary><p>بيتغيّر حسب سعر السوق كل يوم، والسعر اللي في الموقع هو سعر النهارده.</p></details>
+        <details><summary>بتوصلوا فين؟</summary><p>في ٦ أكتوبر: الأحياء، غرب سوميد، المتميز والمناطق القريبة منهم.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div>
+        <div class="foot__brand"><img src="assets/logo.png" alt="" width="54" height="54"><span data-brand>Elite Food</span></div>
+        <p data-txt="footText">خبز حبة كاملة صحي وفواكه طازة، بنوصلها لحد بابك في ٦ أكتوبر.</p>
+      </div>
+      <div>
+        <h4>روابط</h4>
+        <ul>
+          <li><a href="#catalog">المنتجات</a></li>
+          <li><a href="#story" data-about-link>عن إيليت</a></li>
+          <li><a href="#delivery">التوصيل والدفع</a></li>
+          <li><a href="order.html">تتبّع طلبك</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>تواصل</h4>
+        <ul>
+          <li><a data-wa href="#" target="_blank" rel="noopener">واتساب</a></li>
+          <li hidden><a data-social=instagram href="#" target="_blank" rel="noopener">إنستجرام</a></li>
+          <li hidden><a data-social=facebook href="#" target="_blank" rel="noopener">فيسبوك</a></li>
+          <li hidden><a data-social=tiktok href="#" target="_blank" rel="noopener">تيك توك</a></li>
+          <li><a href="admin.html" rel="nofollow">لوحة التحكم</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <span>© <span data-year></span> <span data-store-name>إيليت</span>. كل الحقوق محفوظة.</span>
+      <span>٦ أكتوبر، مصر</span>
+    </div>
+  </div>
+</footer>
+
+<a class="wa-float" data-wa href="#" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.06-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.01-1.04 2.48s1.06 2.87 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.79h-.02c-1.75 0-3.47-.47-4.97-1.36l-.36-.21-3.7.97.99-3.6-.23-.37a9.86 9.86 0 01-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 012.89 6.99c0 5.46-4.44 9.9-9.98 9.9M20.52 3.45A11.78 11.78 0 0012.05 0C5.5 0 .16 5.33.16 11.89c0 2.1.55 4.14 1.6 5.95L.06 24l6.3-1.65a11.85 11.85 0 005.68 1.45h.01c6.55 0 11.89-5.34 11.9-11.9a11.8 11.8 0 00-3.43-8.45"/></svg></a>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site-config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/render.js"></script>
+<script src="assets/cart.js"></script>
+<script src="assets/store.js"></script>
+</body>
+</html>

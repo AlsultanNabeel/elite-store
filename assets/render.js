@@ -1,0 +1,103 @@
+/* Card templates shared by the browser (store.js) and the build (prerender.mjs),
+   so the live page and the pre-built page are always identical. */
+(function (W) {
+  "use strict";
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function money(n) { return Number(n || 0).toLocaleString("ar-EG") + " جنيه"; }
+  function num(n) { return Number(n || 0).toLocaleString("ar-EG"); }
+
+  function productUrl(p, prefix) {
+    return (prefix || "") + "p/" + encodeURIComponent(p.slug || W.slugify(p.name, p.id)) + "/";
+  }
+
+  // Quantity stepper + add button. min = minimum qty, max = stock (null = untracked)
+  function buyBox(o) {
+    var min = Math.max(1, Number(o.min) || 1);
+    var max = typeof o.max === "number" ? o.max : null;
+    if (o.out || (max !== null && max < min)) {
+      return '<div class="card__actions"><button type="button" class="add" disabled>خلصت الكمية</button></div>';
+    }
+    return '<div class="card__actions" data-buy data-min="' + min + '" data-max="' + (max === null ? "" : max) + '">' +
+      '<span class="stepper">' +
+        '<button type="button" data-step="1" aria-label="زيادة"' + (max !== null && min >= max ? " disabled" : "") + ">+</button>" +
+        '<span data-q="' + min + '">' + num(min) + "</span>" +
+        '<button type="button" data-step="-1" aria-label="تقليل" disabled>−</button>' +
+      "</span>" +
+      '<button type="button" class="add" data-add="' + esc(o.id) + '" data-type="' + (o.type || "p") + '"' +
+        ' data-name="' + esc(o.name) + '" data-price="' + (Number(o.price) || 0) + '"' +
+        ' data-unit="' + esc(o.unit || "") + '" data-thumb="' + esc(o.thumb || "") + '"' +
+        ' data-emoji="' + esc(o.emoji || "") + '" data-slug="' + esc(o.slug || "") + '">أضف للسلة</button>' +
+    "</div>";
+  }
+
+  /* p.cover = image path relative to the site root (build) or a data URL (live) */
+  function cardHtml(p, i, prefix) {
+    prefix = prefix || "";
+    var url = productUrl(p, prefix);
+    var src = p.cover ? (/^data:|^https?:/.test(p.cover) ? p.cover : prefix + p.cover) : "";
+    var media = src
+      ? '<img src="' + esc(src) + '" alt="' + esc(p.name) + '" width="600" height="600" loading="' + (i < 4 ? "eager" : "lazy") + '" decoding="async">'
+      : '<span class="card__empty">' + esc(p.emoji || W.SITE.brand || "") + "</span>";
+
+    var tag = p.stock === "out"
+      ? '<span class="card__tag card__tag--out">خلصت الكمية</span>'
+      : (p.category ? '<span class="card__tag">' + esc(p.category) + "</span>" : "");
+    var sale = Number(p.compareAt) > Number(p.price) && p.stock !== "out"
+      ? '<span class="card__tag card__tag--sale">خصم ' + num(Math.round((1 - p.price / p.compareAt) * 100)) + "٪</span>"
+      : "";
+
+    var price = money(p.price) + (p.unit ? " <small>/ " + esc(p.unit) + "</small>" : "") +
+      (Number(p.compareAt) > Number(p.price) ? "<del>" + money(p.compareAt) + "</del>" : "");
+
+    return '<article class="card reveal" data-delay="' + (i % 4) * 60 + '">' +
+      '<a class="card__media" href="' + url + '" aria-label="' + esc(p.name) + '">' + media + tag + sale + "</a>" +
+      '<div class="card__body">' +
+        '<h3 class="card__name"><a href="' + url + '">' + esc(p.name) + "</a></h3>" +
+        (p.note ? '<div class="card__note">' + esc(p.note) + "</div>" : "") +
+        (Number(p.minQty) > 1 ? '<div class="card__note">أقل كمية: ' + num(p.minQty) + " " + esc(p.unit || "") + "</div>" : "") +
+        '<div class="card__price">' + price + "</div>" +
+        buyBox({ id: p.id, type: "p", name: p.name, price: p.price, unit: p.unit, min: p.minQty,
+                 max: typeof p.qty === "number" ? p.qty : null, out: p.stock === "out",
+                 thumb: src, emoji: p.emoji, slug: p.slug }) +
+        '<a class="card__more" href="' + url + '">التفاصيل</a>' +
+      "</div>" +
+    "</article>";
+  }
+
+  /* An offer: a set price for one or more products. byId maps product id → product */
+  function offerHtml(o, byId, i, prefix) {
+    prefix = prefix || "";
+    var parts = (o.items || []).map(function (it) {
+      var p = byId[it.id];
+      return p ? num(it.qty) + " " + esc(p.unit || "") + " " + esc(p.name) : "";
+    }).filter(Boolean);
+    var src = o.cover ? (/^data:|^https?:/.test(o.cover) ? o.cover : prefix + o.cover) : "";
+    var media = src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : esc(o.emoji || "🎁");
+    var ends = o.endsAt
+      ? '<div class="offer__ends" data-ends="' + o.endsAt + '">العرض لحد ' +
+          new Date(o.endsAt).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }) + "</div>"
+      : "";
+    return '<article class="offer reveal" data-delay="' + (i % 3) * 60 + '">' +
+      '<div class="offer__media">' + media + "</div>" +
+      '<div class="offer__body">' +
+        (o.badge ? '<span class="offer__badge">' + esc(o.badge) + "</span>" : "") +
+        '<h3 class="offer__title">' + esc(o.title) + "</h3>" +
+        (o.desc ? '<p class="offer__desc">' + esc(o.desc) + "</p>" : "") +
+        (parts.length ? '<div class="offer__parts">' + parts.join(" + ") + "</div>" : "") +
+        '<div class="offer__price">' + money(o.price) +
+          (Number(o.compareAt) > Number(o.price) ? "<del>" + money(o.compareAt) + "</del>" : "") + "</div>" +
+        ends +
+        buyBox({ id: o.id, type: "o", name: o.title, price: o.price, unit: "", min: 1,
+                 max: typeof o.maxQty === "number" && o.maxQty > 0 ? o.maxQty : null,
+                 thumb: src, emoji: o.emoji || "🎁" }) +
+      "</div>" +
+    "</article>";
+  }
+
+  W.render = { esc: esc, money: money, num: num, productUrl: productUrl, buyBox: buyBox, cardHtml: cardHtml, offerHtml: offerHtml };
+})(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تتبّع طلبك | إيليت</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F1E6">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav is-stuck" id="nav">
+  <a href="./" class="nav__brand"><img src="assets/logo.png" alt="" width="46" height="46"><span data-brand>Elite Food</span></a>
+  <div class="nav__links" id="navLinks">
+    <a href="./#catalog">المنتجات</a>
+    <a href="./#delivery">التوصيل والدفع</a>
+  </div>
+  <a class="nav__cta" data-wa href="#" target="_blank" rel="noopener">واتساب</a>
+  <button class="nav__burger" id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+
+<main class="wrap co" id="out">
+  <p class="co__empty">لحظة واحدة…</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__bottom" style="border:0;">
+      <span>© <span data-year></span> <span data-store-name>إيليت</span></span>
+      <span><a href="./">الرجوع للمتجر</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site-config.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var out = document.getElementById("out");
+  var params = new URLSearchParams(location.search);
+
+  var STEPS = [
+    { key: "new",       label: "استلمنا طلبك",   hint: "هنكلمك قريب نأكد الطلب." },
+    { key: "confirmed", label: "الطلب مؤكد",      hint: "بنجهّز طلبك دلوقتي." },
+    { key: "shipped",   label: "في الطريق ليك",   hint: "المندوب خرج بالطلب." },
+    { key: "delivered", label: "اتسلّم",          hint: "بالهنا والشفا 🫒" }
+  ];
+
+  function shell(inner) {
+    out.innerHTML = '<div class="co__head"><h1>تتبّع طلبك</h1></div>' + inner;
+  }
+
+  function notFound(message) {
+    shell(
+      '<div class="co__box" style="max-width:460px;margin-inline:auto;text-align:center;">' +
+        '<p style="margin-bottom:16px;">' + esc(message) + "</p>" +
+        '<a class="btn btn--wa btn--block" data-wa href="#" target="_blank" rel="noopener">كلّمنا واتساب</a>' +
+      "</div>"
+    );
+    bindWhatsApp();
+  }
+
+  function render(id, o) {
+    var idx = 0;
+    for (var i = 0; i < STEPS.length; i++) if (STEPS[i].key === o.status) idx = i;
+    var cancelled = o.status === "cancelled";
+
+    var steps = cancelled
+      ? '<div class="ord__cancel">الطلب ده اتلغى. لو ده مش صح كلّمنا على واتساب.</div>'
+      : '<ol class="ord__steps">' + STEPS.map(function (s, i) {
+          return '<li class="' + (i < idx ? "done" : i === idx ? "now" : "") + '">' +
+            "<b>" + s.label + "</b><small>" + s.hint + "</small></li>";
+        }).join("") + "</ol>";
+
+    var lines = (o.items || []).map(function (it) {
+      return '<div class="co__line"><div class="co__lname">' + esc(it.name) +
+        "<small>" + esc(qtyLabel(it.qty, it.unit)) + "</small></div>" +
+        '<div class="co__lprice">' + esc(formatPrice(it.price * it.qty)) + "</div></div>";
+    }).join("");
+
+    shell(
+      '<div class="ord">' +
+        (params.get("new") ? '<div class="co__free" style="font-size:15px;padding:14px 16px;margin-bottom:16px;">شكرًا! طلبك وصلنا ✓ احفظ اللينك ده عشان تتابع طلبك.</div>' : "") +
+        '<div class="ord__no"><span>رقم الطلب</span><b>' + esc(orderNumber(id)) + "</b></div>" +
+        steps +
+        (o.tracking ? '<div class="ord__track"><span>ملاحظة من إيليت</span><b>' + esc(o.tracking) + "</b></div>" : "") +
+        '<div class="co__box" style="margin-top:22px;">' +
+          '<h2 class="co__legend">تفاصيل الطلب</h2>' + lines +
+          '<dl class="co__totals">' +
+            "<div><dt>المجموع</dt><dd>" + esc(formatPrice(o.subtotal || 0)) + "</dd></div>" +
+            "<div><dt>التوصيل</dt><dd>" + (o.shipping > 0 ? esc(formatPrice(o.shipping)) : "مجاني") + "</dd></div>" +
+            '<div class="co__grand"><dt>الإجمالي</dt><dd>' + esc(formatPrice(o.total || 0)) + "</dd></div>" +
+            "<div><dt>الدفع</dt><dd>" + (o.payment === "vodafone" ? "فودافون كاش" : "كاش عند الاستلام") + "</dd></div>" +
+          "</dl>" +
+          '<a class="btn btn--wa btn--block" data-wa data-wa-text="' +
+            esc("السلام عليكم، بخصوص الطلب رقم " + orderNumber(id)) + '" href="#" target="_blank" rel="noopener">استفسار على واتساب</a>' +
+        "</div>" +
+      "</div>"
+    );
+    bindWhatsApp();
+  }
+
+  var id = params.get("id");
+  if (!id) { notFound("افتح اللينك اللي وصلك بعد الطلب عشان تتابع طلبك، أو كلّمنا وهنساعدك."); return; }
+
+  try {
+    firebase.initializeApp(window.firebaseConfig);
+    // Live: the status updates on screen as soon as it changes in the admin panel
+    firebase.firestore().collection(SITE.col.orders).doc(id).onSnapshot(function (doc) {
+      if (!doc.exists) { notFound("مالقيناش طلب بالرقم ده."); return; }
+      render(doc.id, doc.data() || {});
+    }, function () { notFound("تعذّر تحميل الطلب دلوقتي."); });
+  } catch (e) {
+    notFound("تعذّر تحميل الطلب دلوقتي.");
+  }
+})();
+</script>
+</body>
+</html>

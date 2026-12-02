@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم إيليت</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#4A2E1A">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="admin">
+
+<!-- ===================== login ===================== -->
+<div class="login" id="login">
+  <form class="login__box" id="loginForm">
+    <img class="login__logo" src="assets/logo.png" alt="" width="96" height="96">
+    <div class="login__brand" data-brand>Elite Food</div>
+    <p>لوحة التحكم — دخول الأدمن فقط</p>
+    <div class="field"><label for="email">الإيميل</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pass">الباسورد</label><input id="pass" type="password" autocomplete="current-password" required></div>
+    <button class="abtn abtn--dark" type="submit" style="width:100%;justify-content:center;padding:13px;">دخول</button>
+    <div class="msg msg--err" id="loginMsg"></div>
+  </form>
+</div>
+
+<!-- ===================== app ===================== -->
+<div class="app">
+  <div class="topbar">
+    <div class="topbar__brand"><img src="assets/logo.png" alt="" width="34" height="34"><span data-brand>Elite Food</span> · لوحة التحكم</div>
+    <div class="topbar__actions">
+      <a class="abtn abtn--line" href="index.html" target="_blank">مشاهدة الموقع</a>
+      <button class="abtn abtn--line" id="settingsBtn">الإعدادات</button>
+      <button class="abtn abtn--line" id="manualBtn">+ طلب يدوي</button>
+      <button class="abtn abtn--line" id="logoutBtn">خروج</button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <nav class="tabs" id="tabs">
+      <button type="button" data-tab="orders" aria-selected="true">الطلبات <b id="newCount" hidden></b></button>
+      <button type="button" data-tab="products" aria-selected="false">المنتجات</button>
+      <button type="button" data-tab="offers" aria-selected="false">العروض</button>
+      <button type="button" data-tab="reports" aria-selected="false">التقارير</button>
+    </nav>
+
+    <!-- ============ orders ============ -->
+    <section data-panel="orders">
+      <div class="stats" id="oStats"></div>
+      <div class="toolbar">
+        <input type="search" id="oSearch" placeholder="بحث برقم الطلب أو الاسم أو الموبايل…" aria-label="بحث">
+        <select id="oStatus" aria-label="حالة الطلب">
+          <option value="">كل الطلبات</option>
+          <option value="new">جديدة</option>
+          <option value="confirmed">مؤكدة</option>
+          <option value="shipped">في الطريق</option>
+          <option value="delivered">اتسلّمت</option>
+          <option value="cancelled">ملغية</option>
+        </select>
+      </div>
+      <div id="oList"></div>
+    </section>
+
+    <!-- ============ products ============ -->
+    <section data-panel="products" hidden>
+      <div class="stats" id="stats"></div>
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="بحث باسم المنتج…" aria-label="بحث">
+        <select id="catFilter" aria-label="القسم"><option value="">كل الأقسام</option></select>
+        <select id="statusFilter" aria-label="الحالة">
+          <option value="">كل الحالات</option>
+          <option value="live">ظاهر</option>
+          <option value="hidden">مخفي</option>
+          <option value="out">خلصت الكمية</option>
+        </select>
+        <button class="abtn abtn--primary" id="addBtn">+ إضافة منتج</button>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <!-- ============ offers ============ -->
+    <section data-panel="offers" hidden>
+      <div class="hint">
+        العرض = سعر ثابت لصنف أو أكتر. أمثلة: «٣ كيلو أفوكادو بـ ٤٠٠»، «كيلو أفوكادو + ٥ أرغفة بـ ١٩٠»، أو عرض لمدة محددة بيختفي لوحده.
+        وأي منتج تحط له «السعر قبل الخصم» بيظهر كمان في قسم العروض بعلامة الخصم.
+      </div>
+      <div class="toolbar">
+        <select id="offFilter" aria-label="الحالة">
+          <option value="">كل العروض</option>
+          <option value="live">شغال دلوقتي</option>
+          <option value="soon">لسه ما بدأش</option>
+          <option value="ended">انتهى</option>
+          <option value="hidden">مخفي</option>
+        </select>
+        <button class="abtn abtn--primary" id="addOfferBtn">+ عرض جديد</button>
+      </div>
+      <div id="offList"></div>
+    </section>
+
+    <!-- ============ reports ============ -->
+    <section data-panel="reports" hidden>
+      <div class="stats" id="rStats"></div>
+      <div class="card-box"><h3>أكتر الأصناف مبيعًا</h3><div id="rTop"></div></div>
+      <div class="card-box"><h3>المبيعات حسب مصدر الطلب</h3><div id="rSrc"></div></div>
+      <div class="card-box"><h3>المبيعات حسب المنطقة</h3><div id="rGov"></div></div>
+      <p class="rnote">التقارير محسوبة من الطلبات المؤكدة واللي في الطريق واللي اتسلّمت — الجديدة والملغية مش محسوبة.</p>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== product form ===================== -->
+<div class="sheet" id="sheet">
+  <form class="sheet__box" id="form">
+    <h2 id="sheetTitle">إضافة منتج جديد</h2>
+
+    <div class="field">
+      <label>صور المنتج <small style="display:inline;color:var(--muted);">(الأولى هي الغلاف)</small></label>
+      <div class="shots" id="shots"></div>
+      <div class="drop" id="drop">اختيار الصور — حتى ٥ صور</div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <small>الصور بتتصغّر لوحدها قبل الحفظ عشان الموقع يفضل سريع.</small>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="fName">اسم المنتج *</label>
+        <input id="fName" type="text" placeholder="خبز حبة كاملة" required>
+      </div>
+      <div>
+        <label for="fEmoji">رمز (لو مفيش صورة)</label>
+        <input id="fEmoji" type="text" maxlength="4" placeholder="🥑">
+      </div>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="fPrice">السعر (جنيه) *</label>
+        <input id="fPrice" type="number" min="1" step="1" placeholder="150" required>
+      </div>
+      <div>
+        <label for="fUnit">السعر لكل *</label>
+        <input id="fUnit" type="text" list="unitList" placeholder="كيلو" required>
+        <datalist id="unitList"><option value="كيلو"><option value="رغيف"><option value="حبة"><option value="علبة"><option value="كيس"></datalist>
+      </div>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="fMin">أقل كمية للطلب</label>
+        <input id="fMin" type="number" min="1" step="1" placeholder="1">
+      </div>
+      <div>
+        <label for="fCompare">السعر قبل الخصم</label>
+        <input id="fCompare" type="number" min="0" step="1" placeholder="اختياري">
+        <small>لو حطيته، المنتج بيظهر في العروض بعلامة خصم.</small>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fNote">سطر صغير تحت الاسم</label>
+      <input id="fNote" type="text" placeholder="مثلاً: السعر حسب السوق النهارده">
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="fCategory">القسم</label>
+        <input id="fCategory" type="text" list="catList" placeholder="خبز / فواكه">
+        <datalist id="catList"></datalist>
+      </div>
+      <div>
+        <label for="fOrder">ترتيب الظهور</label>
+        <input id="fOrder" type="number" step="1" placeholder="0">
+        <small>الأصغر بيظهر الأول.</small>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fQty">الكمية المتاحة</label>
+      <input id="fQty" type="number" min="0" step="1" placeholder="فاضي = مش بنتابع المخزون">
+      <small>بتنقص لوحدها لما تأكد أي طلب. لما توصل صفر المنتج بيتعلّم «خلصت الكمية».</small>
+    </div>
+
+    <div class="field">
+      <label for="fDesc">الوصف</label>
+      <textarea id="fDesc" placeholder="المكونات، الفايدة، طريقة الحفظ…"></textarea>
+      <small>بيظهر في صفحة المنتج ولجوجل.</small>
+    </div>
+
+    <div class="field" style="display:flex;gap:26px;flex-wrap:wrap;">
+      <label class="check"><input type="checkbox" id="fPublished" checked> ظاهر في المتجر</label>
+      <label class="check"><input type="checkbox" id="fOut"> خلصت الكمية</label>
+    </div>
+
+    <div class="msg" id="formMsg"></div>
+    <div class="sheet__actions">
+      <button type="button" class="abtn abtn--quiet" id="cancelBtn">إلغاء</button>
+      <button type="submit" class="abtn abtn--dark" id="saveBtn">حفظ</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===================== offer form ===================== -->
+<div class="sheet" id="offSheet">
+  <form class="sheet__box sheet__box--wide" id="offForm">
+    <h2 id="offTitle">عرض جديد</h2>
+
+    <div class="field field--row">
+      <div>
+        <label for="oTitle">اسم العرض *</label>
+        <input id="oTitle" type="text" placeholder="٣ كيلو أفوكادو" required>
+      </div>
+      <div>
+        <label for="oBadge">علامة صغيرة</label>
+        <input id="oBadge" type="text" list="badgeList" placeholder="عرض اليوم">
+        <datalist id="badgeList"><option value="عرض اليوم"><option value="عرض الأسبوع"><option value="وفّر"><option value="جديد"><option value="لفترة محدودة"></datalist>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>العرض فيه إيه؟</label>
+      <div class="pick">
+        <select id="oProduct"></select>
+        <input id="oQty" type="number" min="1" step="1" value="1" aria-label="الكمية">
+        <button type="button" class="abtn abtn--quiet" id="oAdd">إضافة</button>
+      </div>
+      <div id="oItems" class="mitems"></div>
+      <small>اتركها فاضية لو العرض مش مربوط بمنتجات (مثلاً عرض خاص بتوصفه بالكلام).</small>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="oPrice">سعر العرض (جنيه) *</label>
+        <input id="oPrice" type="number" min="1" step="1" required>
+        <small id="oWorth"></small>
+      </div>
+      <div>
+        <label for="oMax">أقصى عدد في الطلب الواحد</label>
+        <input id="oMax" type="number" min="1" step="1" placeholder="فاضي = من غير حد">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="oDesc">وصف العرض</label>
+      <textarea id="oDesc" placeholder="أي تفاصيل أو شروط"></textarea>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="oStart">يبدأ من</label>
+        <input id="oStart" type="datetime-local">
+        <small>فاضي = من دلوقتي.</small>
+      </div>
+      <div>
+        <label for="oEnd">ينتهي في</label>
+        <input id="oEnd" type="datetime-local">
+        <small>فاضي = لحد ما تشيله.</small>
+      </div>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label>صورة العرض</label>
+        <div class="shots" id="oShots"></div>
+        <div class="drop" id="oDrop">اختيار صورة</div>
+        <input type="file" id="oFile" accept="image/*" hidden>
+      </div>
+      <div>
+        <label for="oEmoji">أو رمز</label>
+        <input id="oEmoji" type="text" maxlength="4" placeholder="🎁">
+        <label for="oOrder" style="margin-top:14px;">ترتيب الظهور</label>
+        <input id="oOrder" type="number" step="1" placeholder="0">
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="oPublished" checked> ظاهر في المتجر</label>
+    </div>
+
+    <div class="msg" id="offMsg"></div>
+    <div class="sheet__actions">
+      <button type="button" class="abtn abtn--quiet" id="offCancel">إلغاء</button>
+      <button type="submit" class="abtn abtn--dark" id="offSave">حفظ</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===================== settings ===================== -->
+<div class="sheet" id="setSheet">
+  <form class="sheet__box sheet__box--wide" id="setForm">
+    <h2>إعدادات المتجر</h2>
+    <p class="sheet__lead">أي تعديل هنا بيظهر في الموقع على طول.</p>
+
+    <nav class="stabs" id="stabs">
+      <button type="button" data-stab="brand" aria-selected="true">الواجهة</button>
+      <button type="button" data-stab="tips" aria-selected="false">الشريط اليومي</button>
+      <button type="button" data-stab="ship" aria-selected="false">التوصيل</button>
+      <button type="button" data-stab="pay" aria-selected="false">الدفع</button>
+      <button type="button" data-stab="contact" aria-selected="false">التواصل</button>
+      <button type="button" data-stab="faq" aria-selected="false">الأسئلة</button>
+      <button type="button" data-stab="texts" aria-selected="false">نصوص تانية</button>
+    </nav>
+
+    <div data-spanel="brand">
+      <div class="field field--row">
+        <div><label for="sName">اسم المتجر بالعربي</label><input id="sName" type="text" placeholder="إيليت"></div>
+        <div><label for="sLatin">الاسم بالإنجليزي</label><input id="sLatin" type="text" dir="ltr" style="text-align:left;" placeholder="Elite Food"></div>
+      </div>
+      <div class="field"><label for="sKicker">السطر الصغير فوق العنوان</label><input id="sKicker" type="text" placeholder="🫒 طازة كل يوم في ٦ أكتوبر"></div>
+      <div class="field"><label for="sHeroTitle">العنوان الكبير</label><input id="sHeroTitle" type="text" placeholder="أكل صحي… من غير ما تتعب"></div>
+      <div class="field"><label for="sTagline">الجملة تحت العنوان</label><textarea id="sTagline" placeholder="خبز حبة كاملة صحي، وأفوكادو وفواكه مختارة…"></textarea></div>
+    </div>
+
+    <div data-spanel="tips" hidden>
+      <p class="sheet__lead">الشريط اللي فوق الموقع. حط لكل معلومة تاريخ اليوم اللي تظهر فيه — تقدر تجهّز شهر كامل مرة واحدة.
+        لو مفيش معلومة لليوم، بتظهر المعلومات اللي من غير تاريخ، ولو مفيش، بتفضل آخر معلومة ظاهرة.</p>
+      <div id="tipRows" class="rowsed"></div>
+      <button type="button" class="abtn abtn--quiet" id="tipAdd">+ معلومة</button>
+    </div>
+
+    <div data-spanel="ship" hidden>
+      <div class="field">
+        <label for="sShipRates">مناطق التوصيل وسعر كل واحدة</label>
+        <textarea id="sShipRates" rows="6" placeholder="الأحياء=20&#10;غرب سوميد=25&#10;المتميز=25"></textarea>
+        <small>سطر لكل منطقة: <bdi>المنطقة=السعر</bdi> — و<bdi>0</bdi> يعني توصيل مجاني. الزبون بيختار منها، وفي اختيار «منطقة تانية قريبة» بياخد السعر العادي تحت.</small>
+      </div>
+      <div class="field field--row">
+        <div><label for="sShipDefault">سعر التوصيل لأي منطقة تانية</label><input id="sShipDefault" type="number" min="0" step="1" placeholder="30"></div>
+        <div><label for="sFreeOver">توصيل مجاني للطلبات فوق (جنيه)</label><input id="sFreeOver" type="number" min="0" step="1" placeholder="فاضي = لأ"></div>
+      </div>
+      <div class="field">
+        <label for="sDelivery">مواعيد التوصيل</label>
+        <textarea id="sDelivery" rows="3" placeholder="بنوصل في نفس اليوم للطلبات قبل الساعة ٢ الظهر…"></textarea>
+      </div>
+    </div>
+
+    <div data-spanel="pay" hidden>
+      <div class="field"><label class="check"><input type="checkbox" id="sCod" checked> كاش عند الاستلام</label></div>
+      <div class="field">
+        <label for="sVodafone">رقم فودافون كاش</label>
+        <input id="sVodafone" type="text" inputmode="tel" placeholder="01096945066">
+        <small>فاضي = فودافون كاش يختفي من الموقع.</small>
+      </div>
+      <div class="field"><label for="sPayNote">ملاحظة تحت طرق الدفع</label><textarea id="sPayNote" placeholder="لو دفعت فودافون كاش ابعت صورة التحويل على واتساب."></textarea></div>
+    </div>
+
+    <div data-spanel="contact" hidden>
+      <div class="field">
+        <label for="sWhatsapp">رقم الواتساب *</label>
+        <input id="sWhatsapp" type="text" inputmode="tel" placeholder="201096945066" required>
+        <small>بكود الدولة ومن غير + أو مسافات. مثال: <bdi>201096945066</bdi></small>
+      </div>
+      <div class="field"><label for="sInstagram">رابط إنستجرام</label><input id="sInstagram" type="url" dir="ltr" style="text-align:left;" placeholder="https://instagram.com/..."></div>
+      <div class="field"><label for="sFacebook">رابط فيسبوك</label><input id="sFacebook" type="url" dir="ltr" style="text-align:left;" placeholder="https://facebook.com/..."></div>
+      <div class="field"><label for="sTiktok">رابط تيك توك</label><input id="sTiktok" type="url" dir="ltr" style="text-align:left;" placeholder="https://tiktok.com/@..."></div>
+      <small style="color:var(--muted);">أي رابط فاضي بيختفي من الموقع.</small>
+    </div>
+
+    <div data-spanel="faq" hidden>
+      <p class="sheet__lead">بتظهر تحت في الموقع. لو شلتها كلها القسم بيختفي.</p>
+      <div id="faqRows" class="rowsed"></div>
+      <button type="button" class="abtn abtn--quiet" id="faqAdd">+ سؤال</button>
+    </div>
+
+    <div data-spanel="texts" hidden>
+      <div class="field field--row">
+        <div><label for="sOffersTitle">عنوان قسم العروض</label><input id="sOffersTitle" type="text" placeholder="عروض إيليت"></div>
+        <div><label for="sOffersText">الجملة تحته</label><input id="sOffersText" type="text" placeholder="عروض بتتغيّر — الحق قبل ما تخلص."></div>
+      </div>
+      <div class="field field--row">
+        <div><label for="sCatTitle">عنوان قسم المنتجات</label><input id="sCatTitle" type="text" placeholder="منتجاتنا"></div>
+        <div><label for="sCatText">الجملة تحته</label><input id="sCatText" type="text" placeholder="اختار الكمية واضغط «أضف للسلة»"></div>
+      </div>
+      <div class="field"><label for="sAboutTitle">عنوان «عن إيليت»</label><input id="sAboutTitle" type="text" placeholder="من مطبخنا لبيتك"></div>
+      <div class="field"><label for="sAbout">نص «عن إيليت»</label><textarea id="sAbout" rows="5"></textarea><small>سطر فاضي بين الفقرات.</small></div>
+      <div class="field"><label>المربعات الأربعة جنب «عن إيليت»</label>
+        <div class="stat4">
+          <input id="sSt1v" placeholder="١٠٠٪"><input id="sSt1l" placeholder="حبة كاملة">
+          <input id="sSt2v" placeholder="كل يوم"><input id="sSt2l" placeholder="خبز طازة">
+          <input id="sSt3v" placeholder="٦ أكتوبر"><input id="sSt3l" placeholder="بنوصل لحد البيت">
+          <input id="sSt4v" placeholder="كاش"><input id="sSt4l" placeholder="ادفع عند الاستلام">
+        </div>
+      </div>
+      <div class="field"><label for="sFoot">جملة الفوتر</label><input id="sFoot" type="text"></div>
+    </div>
+
+    <div class="msg" id="setMsg"></div>
+    <div class="sheet__actions">
+      <button type="button" class="abtn abtn--quiet" id="setCancel">إلغاء</button>
+      <button type="submit" class="abtn abtn--dark" id="setSave">حفظ</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===================== manual order ===================== -->
+<div class="sheet" id="manSheet">
+  <form class="sheet__box sheet__box--wide" id="manForm">
+    <h2>تسجيل طلب يدوي</h2>
+    <p class="sheet__lead">للطلبات اللي جاية من واتساب أو تليفون أو وش لوش. بتتحسب في التقارير وبتخصم من المخزون.</p>
+
+    <div class="field field--row">
+      <div>
+        <label for="mSource">الطلب جه منين؟ *</label>
+        <select id="mSource" required>
+          <option value="whatsapp">واتساب</option>
+          <option value="phone">تليفون</option>
+          <option value="facebook">فيسبوك</option>
+          <option value="instagram">إنستجرام</option>
+          <option value="direct">وش لوش</option>
+          <option value="other">مصدر تاني</option>
+        </select>
+      </div>
+      <div>
+        <label for="mStatus">حالة الطلب</label>
+        <select id="mStatus">
+          <option value="confirmed">مؤكد</option>
+          <option value="delivered">اتسلّم</option>
+          <option value="new">جديد</option>
+          <option value="shipped">في الطريق</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>الأصناف *</label>
+      <div class="pick">
+        <select id="mProduct"></select>
+        <input id="mQty" type="number" min="1" step="1" value="1" aria-label="الكمية">
+        <button type="button" class="abtn abtn--quiet" id="mAdd">إضافة</button>
+      </div>
+      <div class="pick pick--free">
+        <input id="mFreeName" type="text" placeholder="أو حاجة مش في القائمة…">
+        <input id="mFreePrice" type="number" min="0" step="1" placeholder="السعر">
+        <button type="button" class="abtn abtn--quiet" id="mAddFree">إضافة</button>
+      </div>
+      <div id="mItems" class="mitems"></div>
+    </div>
+
+    <div class="field field--row">
+      <div><label for="mName">اسم العميل</label><input id="mName" type="text" placeholder="اختياري"></div>
+      <div><label for="mPhone">رقم الموبايل</label><input id="mPhone" type="tel" inputmode="tel" placeholder="اختياري"></div>
+    </div>
+
+    <div class="field field--row">
+      <div><label for="mArea">المنطقة</label><select id="mArea"><option value="">— مش مطلوبة —</option></select></div>
+      <div><label for="mShip">التوصيل (جنيه)</label><input id="mShip" type="number" min="0" step="1" placeholder="0"></div>
+    </div>
+
+    <div class="field field--row">
+      <div><label for="mPay">الدفع</label><select id="mPay"><option value="cod">كاش</option><option value="vodafone">فودافون كاش</option></select></div>
+      <div><label for="mAddress">العنوان</label><input id="mAddress" type="text" placeholder="اختياري"></div>
+    </div>
+
+    <div class="field"><label for="mNotes">ملاحظات</label><textarea id="mNotes"></textarea></div>
+
+    <div class="mtotal" id="mTotal"></div>
+    <div class="msg" id="manMsg"></div>
+    <div class="sheet__actions">
+      <button type="button" class="abtn abtn--quiet" id="manCancel">إلغاء</button>
+      <button type="submit" class="abtn abtn--dark" id="manSave">تسجيل الطلب</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===================== order details ===================== -->
+<div class="sheet" id="ordSheet">
+  <div class="sheet__box">
+    <h2 id="ordTitle">الطلب</h2>
+    <div id="ordBody"></div>
+    <div class="msg" id="ordMsg"></div>
+    <div class="sheet__actions">
+      <button type="button" class="abtn abtn--quiet" id="ordClose">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site-config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/admin.js"></script>
+<script src="assets/offers-admin.js"></script>
+<script src="assets/orders.js"></script>
+</body>
+</html>

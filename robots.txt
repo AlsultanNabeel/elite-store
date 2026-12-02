@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /checkout.html
+Disallow: /order.html
+
+Sitemap: https://alsultannabeel.github.io/elite-store/sitemap.xml

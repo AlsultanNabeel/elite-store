@@ -1,0 +1,246 @@
+// انسخ ده في Firebase Console → Firestore Database → Rules → Publish
+//
+// This Firebase project serves THREE stores, each with its own collections:
+//   Ezoo for Shopping →  products       / settings       / orders
+//   سَكَن              →  sakan_products / sakan_settings / sakan_orders
+//   Elite Food         →  elite_products / elite_offers / elite_settings / elite_orders
+//
+// ⚠️ Firebase keeps ONE rules file for the whole project. This copy (in the
+// elite repo) contains all three stores. If you publish the older copy from the
+// Ezoo or sakan repo, the elite store stops working — always publish this one.
+//
+// القراءة عامة للمنتجات **المنشورة** والإعدادات (عشان المتجر وسكربت البناء).
+// الكتابة لحساب الأدمن بالذات — مش لأي حساب مسجّل.
+//
+// لو غيّرت حساب الأدمن: Authentication → Users → انسخ الـ UID الجديد
+// وحطه مكان القيمة في isAdmin() تحت.
+//
+// ⚠️ قبل ما تنشر: افتح لوحة التحكم مرة واحدة عشان المنتجات القديمة تاخد
+// حقل published صراحةً. المستند اللي مالوش الحقل ده هيختفي من المتجر.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.uid == "huLEdDmfodSrGx1E6aVCD3Fl7703";
+    }
+
+    // المنشور بس هو اللي بيتقرا. المسودّات (published == false) وأسعارها
+    // مقفولة على الأدمن — قبل كده كانت بتتقرا من الـ API وتتفلتر في المتصفح.
+    // الاستعلام نفسه لازم يفلتر published عشان القايمة تعدّي.
+    function isPublic() {
+      return isAdmin() || resource.data.published == true;
+    }
+
+    // شكل الطلب المسموح بيه من الزباين
+    function orderKeys() {
+      return [
+        'items','subtotal','shipping','total','name','phone','phone2',
+        'governorate','address','notes','status','tracking','createdAt'
+      ];
+    }
+
+    // سعر السطر لازم يطابق سعر المنتج في قاعدة البيانات — السلة في المتصفح
+    // ممكن تتعدّل. الـ Rules ما فيهاش loops، فكل سطر بيتفحص برقمه لحد 8 سطور.
+    // (8 منتجات + قراءتين للإعدادات = حد الـ 10 قراءات للطلب الواحد)
+    // الفحوصات هنا قليلة عن قصد: الـ Rules ليها حد لعدد العمليات في الطلب، وأي
+    // id مش نص أو مش موجود بيفشّل get() فالطلب بيترفض لوحده.
+    function lineOk(items, i, products) {
+      return i >= items.size() || (
+        items[i].qty is int && items[i].qty > 0
+        && get(/databases/$(database)/documents/$(products)/$(items[i].id)).data.published == true
+        && items[i].price == get(/databases/$(database)/documents/$(products)/$(items[i].id)).data.price
+      );
+    }
+
+    // الشحن لازم يطابق سعر المحافظة المحفوظ من لوحة التحكم (shippingMap).
+    // لو الإعدادات لسه ما اتحفظتش بالشكل ده، ما بنفحصش عشان الطلبات ما تقفش.
+    function shippingOk(d, settings) {
+      let path = /databases/$(database)/documents/$(settings)/store;
+      let s = exists(path) ? get(path).data : {};
+      return !('shippingMap' in s)
+          || d.shipping == s.shippingMap.get(d.governorate, s.get('shippingDefault', 0));
+    }
+
+    function validOrder(products, settings) {
+      let d = request.resource.data;
+      let n = d.items is list ? d.items.size() : 0;
+      return d.keys().hasOnly(orderKeys())
+          && d.keys().hasAll(orderKeys())
+          && d.status == 'new'
+          && d.tracking == ''
+          && d.items is list
+          && d.items.size() > 0
+          && d.items.size() <= 8
+          && lineOk(d.items, 0, products) && lineOk(d.items, 1, products)
+          && lineOk(d.items, 2, products) && lineOk(d.items, 3, products)
+          && lineOk(d.items, 4, products) && lineOk(d.items, 5, products)
+          && lineOk(d.items, 6, products) && lineOk(d.items, 7, products)
+          && d.subtotal == (n > 0 ? d.items[0].price * d.items[0].qty : 0)
+                         + (n > 1 ? d.items[1].price * d.items[1].qty : 0)
+                         + (n > 2 ? d.items[2].price * d.items[2].qty : 0)
+                         + (n > 3 ? d.items[3].price * d.items[3].qty : 0)
+                         + (n > 4 ? d.items[4].price * d.items[4].qty : 0)
+                         + (n > 5 ? d.items[5].price * d.items[5].qty : 0)
+                         + (n > 6 ? d.items[6].price * d.items[6].qty : 0)
+                         + (n > 7 ? d.items[7].price * d.items[7].qty : 0)
+          && shippingOk(d, settings)
+          && d.subtotal is number && d.subtotal >= 0
+          && d.shipping is number && d.shipping >= 0
+          && d.total is number && d.total >= 0 && d.total <= 1000000
+          // الإجمالي لازم يطابق المجموع — قبل كده كان أي رقم بيعدّي
+          && d.total == d.subtotal + d.shipping
+          && d.name is string && d.name.size() > 1 && d.name.size() <= 120
+          && d.phone is string && d.phone.size() >= 10 && d.phone.size() <= 15
+          && d.phone2 is string && d.phone2.size() <= 15
+          && d.governorate is string && d.governorate.size() <= 60
+          && d.address is string && d.address.size() <= 600
+          && d.notes is string && d.notes.size() <= 600
+          // ما ينفعش الزبون يباك تاريخ الطلب
+          && d.createdAt == request.time;
+    }
+
+    // ==================== متجر Ezoo for Shopping ====================
+
+    match /products/{productId} {
+      allow read: if isPublic();
+      allow write: if isAdmin();
+      match /assets/{assetId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+      allow create: if isAdmin() || validOrder('products', 'settings');
+    }
+
+    // ==================== متجر سَكَن ====================
+
+    match /sakan_products/{productId} {
+      allow read: if isPublic();
+      allow write: if isAdmin();
+      match /assets/{assetId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /sakan_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /sakan_orders/{orderId} {
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+      allow create: if isAdmin() || validOrder('sakan_products', 'sakan_settings');
+    }
+
+    // ==================== Elite Food ====================
+    // Lines are either a product (type 'p') or an offer (type 'o'). Each line's
+    // price must match the database; offers must be live; products respect minQty.
+
+    function eliteLineOk(items, i) {
+      return i >= items.size() || eliteLine(items[i]);
+    }
+
+    function eliteLine(it) {
+      let isOffer = it.get('type', 'p') == 'o';
+      let col = isOffer ? 'elite_offers' : 'elite_products';
+      let d = get(/databases/$(database)/documents/$(col)/$(it.id)).data;
+      return it.qty is int && it.qty > 0 && it.qty <= 100
+          && d.published == true
+          && it.price == d.price
+          && (isOffer
+                ? ((d.get('startsAt', null) == null || request.time >= d.startsAt)
+                   && (d.get('endsAt', null) == null || request.time < d.endsAt)
+                   && (d.get('maxQty', null) == null || it.qty <= d.maxQty))
+                : (it.qty >= d.get('minQty', 1) && d.get('stock', 'in') != 'out'));
+    }
+
+    // Delivery fee must match the area's fee (or 0 above the free-delivery threshold)
+    function eliteShipOk(d) {
+      let path = /databases/$(database)/documents/elite_settings/store;
+      let s = exists(path) ? get(path).data : {};
+      let fee = ('shippingMap' in s) ? s.shippingMap.get(d.area, s.get('shippingDefault', 0)) : d.shipping;
+      let free = s.get('freeShipOver', 0);
+      return d.shipping == fee || (free > 0 && d.subtotal >= free && d.shipping == 0);
+    }
+
+    function eliteKeys() {
+      return ['items','subtotal','shipping','total','name','phone','phone2',
+              'area','address','notes','payment','status','tracking','createdAt'];
+    }
+
+    function eliteOrder() {
+      let d = request.resource.data;
+      let n = d.items is list ? d.items.size() : 0;
+      return d.keys().hasOnly(eliteKeys()) && d.keys().hasAll(eliteKeys())
+          && d.status == 'new' && d.tracking == ''
+          && d.payment in ['cod', 'vodafone']
+          && d.items is list && n > 0 && n <= 8
+          && eliteLineOk(d.items, 0) && eliteLineOk(d.items, 1)
+          && eliteLineOk(d.items, 2) && eliteLineOk(d.items, 3)
+          && eliteLineOk(d.items, 4) && eliteLineOk(d.items, 5)
+          && eliteLineOk(d.items, 6) && eliteLineOk(d.items, 7)
+          && d.subtotal == (n > 0 ? d.items[0].price * d.items[0].qty : 0)
+                         + (n > 1 ? d.items[1].price * d.items[1].qty : 0)
+                         + (n > 2 ? d.items[2].price * d.items[2].qty : 0)
+                         + (n > 3 ? d.items[3].price * d.items[3].qty : 0)
+                         + (n > 4 ? d.items[4].price * d.items[4].qty : 0)
+                         + (n > 5 ? d.items[5].price * d.items[5].qty : 0)
+                         + (n > 6 ? d.items[6].price * d.items[6].qty : 0)
+                         + (n > 7 ? d.items[7].price * d.items[7].qty : 0)
+          && eliteShipOk(d)
+          && d.shipping is number && d.shipping >= 0
+          && d.total == d.subtotal + d.shipping && d.total <= 1000000
+          && d.name is string && d.name.size() > 1 && d.name.size() <= 120
+          && d.phone is string && d.phone.size() >= 10 && d.phone.size() <= 15
+          && d.phone2 is string && d.phone2.size() <= 15
+          && d.area is string && d.area.size() > 0 && d.area.size() <= 80
+          && d.address is string && d.address.size() > 3 && d.address.size() <= 600
+          && d.notes is string && d.notes.size() <= 600
+          && d.createdAt == request.time;
+    }
+
+    match /elite_products/{productId} {
+      allow read: if isPublic();
+      allow write: if isAdmin();
+      match /assets/{assetId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /elite_offers/{offerId} {
+      allow read: if isPublic();
+      allow write: if isAdmin();
+    }
+
+    match /elite_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /elite_orders/{orderId} {
+      allow get: if true;
+      allow list, update, delete: if isAdmin();
+      allow create: if isAdmin() || eliteOrder();
+    }
+
+    // أي حاجة تانية مقفولة
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إتمام الطلب | إيليت</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6F1E6">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<nav class="nav is-stuck" id="nav">
+  <a href="./" class="nav__brand"><img src="assets/logo.png" alt="" width="46" height="46"><span data-brand>Elite Food</span></a>
+  <div class="nav__links" id="navLinks">
+    <a href="./#catalog">المنتجات</a>
+    <a href="order.html">تتبّع طلبك</a>
+  </div>
+  <a class="nav__cta" data-wa href="#" target="_blank" rel="noopener">واتساب</a>
+  <button class="nav__burger" id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
+</nav>
+
+<main class="wrap co" id="co">
+  <div class="co__head">
+    <h1>إتمام الطلب</h1>
+  </div>
+
+  <form class="co__grid" id="coForm" novalidate>
+    <section class="co__form">
+      <h2 class="co__legend">بياناتك</h2>
+
+      <div class="field">
+        <label for="cName">الاسم *</label>
+        <input id="cName" type="text" autocomplete="name" required>
+      </div>
+
+      <div class="field">
+        <label for="cPhone">رقم الموبايل *</label>
+        <input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+        <small>هنكلمك عليه لتأكيد الطلب.</small>
+      </div>
+
+      <div class="field">
+        <label for="cPhone2">رقم تاني (اختياري)</label>
+        <input id="cPhone2" type="tel" inputmode="tel">
+      </div>
+
+      <div class="field">
+        <label for="cArea">المنطقة *</label>
+        <select id="cArea" required><option value="">اختار المنطقة</option></select>
+      </div>
+
+      <div class="field">
+        <label for="cAddress">العنوان بالتفصيل *</label>
+        <textarea id="cAddress" autocomplete="street-address" placeholder="الحي/المجاورة، رقم العمارة، الدور والشقة، علامة مميزة" required></textarea>
+      </div>
+
+      <div class="field">
+        <label>طريقة الدفع *</label>
+        <div class="choice" id="cPay">
+          <label data-pay-row="cod"><input type="radio" name="pay" value="cod" checked> كاش عند الاستلام</label>
+          <label data-pay-row="vodafone"><input type="radio" name="pay" value="vodafone"> فودافون كاش — <bdi data-pay-vodafone>01096945066</bdi></label>
+        </div>
+        <small data-pay-note hidden></small>
+      </div>
+
+      <div class="field">
+        <label for="cNotes">ملاحظات</label>
+        <textarea id="cNotes" placeholder="مثلاً: الأفوكادو يكون جاهز للأكل، أو ميعاد مناسب للتوصيل"></textarea>
+      </div>
+    </section>
+
+    <aside class="co__side">
+      <div class="co__box">
+        <h2 class="co__legend">ملخص الطلب</h2>
+        <div id="coItems"></div>
+
+        <dl class="co__totals">
+          <div><dt>المجموع</dt><dd id="coSub">—</dd></div>
+          <div><dt>التوصيل</dt><dd id="coShip">اختار المنطقة</dd></div>
+          <div class="co__grand"><dt>الإجمالي</dt><dd id="coTotal">—</dd></div>
+        </dl>
+        <p class="co__free" id="coFree" hidden></p>
+
+        <div class="msg" id="coMsg" role="alert"></div>
+        <button type="submit" class="btn btn--solid btn--block" id="coSubmit">تأكيد الطلب</button>
+        <small class="co__fine">بعد التأكيد هيتفتح واتساب برقم طلبك، والطلب بيوصلنا على طول.</small>
+      </div>
+    </aside>
+  </form>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__bottom" style="border:0;">
+      <span>© <span data-year></span> <span data-store-name>إيليت</span></span>
+      <span><a href="./">الرجوع للمتجر</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="site-config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/cart.js"></script>
+<script src="assets/checkout.js"></script>
+</body>
+</html>

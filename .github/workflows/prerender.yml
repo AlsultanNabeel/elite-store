@@ -1,0 +1,56 @@
+name: Build product pages
+
+# بيشتغل كل ساعة، ويمكن تشغيله يدويًا من تبويب Actions بضغطة زر.
+#
+# ليه مش عند كل إضافة منتج؟ Firestore ما بيقدرش يشغّل GitHub Actions لوحده —
+# ده محتاج Cloud Functions (خطة مدفوعة) أو توكن GitHub مكشوف في صفحة عامة.
+# والمنتج بيظهر في المتجر فورًا على أي حال؛ البناء ده للفهرسة في جوجل بس.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/prerender.mjs"
+      - "assets/render.js"
+      - "site-config.js"
+      - ".github/workflows/prerender.yml"
+
+concurrency:
+  group: prerender
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: بناء الصفحات الثابتة والخريطة
+        run: node scripts/prerender.mjs
+
+      - name: حفظ التغييرات
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A p assets/products index.html sitemap.xml
+          if git diff --staged --quiet; then
+            echo "مفيش تغييرات."
+            exit 0
+          fi
+          git commit -m "build: تحديث صفحات المنتجات وخريطة الموقع [skip ci]"
+          # ممكن تكون في عملية بناء تانية دفعت قبلنا — نعيد المحاولة فوق أحدث نسخة
+          for i in 1 2 3; do
+            if git push; then exit 0; fi
+            echo "الدفع اترفض — بنعيد المحاولة ($i)"
+            git pull --rebase --autostash origin main || exit 1
+          done
+          exit 1
