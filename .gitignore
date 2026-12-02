@@ -3,3 +3,5 @@
 Thumbs.db
 node_modules/
 .github/modernize/
+assets/brand/
+scripts/brand-assets.py
