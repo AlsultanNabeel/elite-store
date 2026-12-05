@@ -352,3 +352,13 @@ body.admin{--accent:var(--brown);}
 .stabs{overflow-x:auto;scrollbar-width:none;}
 .stabs button{white-space:nowrap;}
 .bar__track i{background:var(--olive);}
+.imp__who{background:var(--olive-soft);color:var(--olive-dark);border-radius:8px;padding:10px 14px;font-size:14px;margin-bottom:14px;}
+.imp__list{border:1px solid var(--line);border-radius:8px;margin-top:14px;max-height:46vh;overflow:auto;background:#fff;}
+.imp__row{display:flex;gap:10px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line-soft);font-size:14px;}
+.imp__row:last-child{border-bottom:0;}
+.imp__row b{flex:none;}
+.imp__row small{color:var(--muted);}
+.imp__new{color:var(--ok);}
+.imp__upd{color:var(--brown);}
+.imp__same{color:var(--muted);}
+.imp__bad{color:var(--danger);}
