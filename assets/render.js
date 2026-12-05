@@ -51,7 +51,7 @@
       ? '<span class="card__tag card__tag--out">خلصت الكمية</span>'
       : (p.category ? '<span class="card__tag">' + esc(p.category) + "</span>" : "");
     var sale = Number(p.compareAt) > Number(p.price) && p.stock !== "out"
-      ? '<span class="card__tag card__tag--sale">خصم ' + num(Math.round((1 - p.price / p.compareAt) * 100)) + "٪</span>"
+      ? '<span class="card__tag card__tag--sale">وفّر ' + money(p.compareAt - p.price) + "</span>"
       : "";
 
     var price = '<span class="price__now">' + money(p.price) + "</span>" +
