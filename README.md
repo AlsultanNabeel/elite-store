@@ -1,10 +1,10 @@
-# Elite Food — online store
+# طيبات الدار (Tayebat Al Dar) — online store
 
 Whole-grain bread, avocado and fresh fruit, delivered in 6th of October City.
 Static site on GitHub Pages; data on Firebase (Firestore + Auth). Everything is free tier.
 
-- Store: https://alsultannabeel.github.io/elite-store/
-- Admin: https://alsultannabeel.github.io/elite-store/admin.html (same admin account as the Ezoo store)
+- Store: https://alsultannabeel.github.io/tayebat-aldar/
+- Admin: https://alsultannabeel.github.io/tayebat-aldar/admin.html (same admin account as the Ezoo store)
 
 ## How it works
 
@@ -25,7 +25,7 @@ Order statuses: new → confirmed → shipped → delivered (or cancelled). Stoc
 
 ## Firestore rules
 
-`firestore.rules` holds the rules for **all three stores** on this Firebase project (Ezoo, سَكَن, Elite). Firebase keeps one rules file per project, so always publish this copy: Firebase Console → Firestore Database → Rules → paste → Publish. Publishing the older copy from the Ezoo or sakan repo removes Elite's rules.
+`firestore.rules` holds the rules for **all three stores** on this Firebase project (Ezoo, سَكَن, طيبات الدار). Firebase keeps one rules file per project, so always publish this copy: Firebase Console → Firestore Database → Rules → paste → Publish. Publishing the older copy from the Ezoo or sakan repo removes طيبات الدار's rules.
 
 The rules check every order: each line's price matches the database, offers are live and within maxQty, products respect minQty and aren't out of stock, the delivery fee matches the area, and the totals add up.
 

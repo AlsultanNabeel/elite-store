@@ -1,31 +1,33 @@
 /* =====================================================================
-   Elite Food — design system
-   Natural & fresh: cream paper, bread brown, olive green, a touch of gold,
-   and the keffiyeh net from the logo as the signature pattern.
+   طيبات الدار — design system
+   From the logo: deep green and gold on cream marble, with the Palestinian
+   flag colours as the signature stripe and red for offers.
    ===================================================================== */
 
 :root{
-  --paper:#FFFCF5;
-  --cream:#FBF1DE;
-  --cream-2:#F3E3C3;
-  --brown:#6E3B17;
-  --brown-dark:#4A250C;
-  --gold:#D9962B;
-  --gold-soft:#F2C46B;
-  --olive:#4C8A1F;
-  --olive-dark:#356615;
-  --olive-soft:#E3F1D2;
-  --leaf:#8DBB4F;
-  --ink:#2B1A0E;
-  --ink-soft:#4E3A2A;
-  --muted:#80705F;
-  --line:#EBDDC2;
-  --line-soft:#F5ECDA;
-  --sale:#E0412B;
-  --danger:#C0392B;
+  --paper:#FFFCF4;
+  --cream:#F6EEDC;
+  --cream-2:#EBDDBE;
+  --brown:#0F4D2A;
+  --brown-dark:#0A3520;
+  --gold:#C49A36;
+  --gold-soft:#E8CB7C;
+  --olive:#167A3E;
+  --olive-dark:#0F5A2D;
+  --olive-soft:#E1F0E4;
+  --leaf:#5FA36F;
+  --ink:#1B241C;
+  --ink-soft:#3B4A3E;
+  --muted:#6F786C;
+  --line:#E6DAC0;
+  --line-soft:#F2EBDA;
+  --sale:#CE1126;
+  --danger:#B3261E;
+  --flag-red:#CE1126;
+  --flag-green:#007A3D;
   --ok:#3F7A2E;
 
-  --display:"Pacifico","Readex Pro",cursive;
+  --display:"Aref Ruqaa","Readex Pro",serif;
   --sans:"Readex Pro",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   --ease:cubic-bezier(.22,.8,.3,1);
   --r:18px;
@@ -33,11 +35,10 @@
   --shadow:0 1px 2px rgba(74,46,26,.06),0 8px 24px -12px rgba(74,46,26,.22);
   --wrap:1160px;
 
-  /* keffiyeh net: dots on a thin grid, like the logo */
-  --kufiya:
-    radial-gradient(circle at 50% 50%,var(--ink) 0 3.2px,transparent 3.6px) 0 0/16px 16px,
-    linear-gradient(var(--ink),var(--ink)) 0 7.5px/16px 1px repeat-x,
-    linear-gradient(90deg,var(--ink),var(--ink)) 7.5px 0/1px 16px repeat-y;
+  /* Palestinian flag stripe: red block + black / white / green bands */
+  --flag:
+    linear-gradient(90deg,var(--flag-red) 0 46px,transparent 46px),
+    linear-gradient(#111 0 33.34%,#fff 33.34% 66.67%,var(--flag-green) 66.67%);
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -90,9 +91,9 @@ input,select,textarea{font:inherit;color:inherit;}
   border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;
 }
 .nav.is-stuck{border-bottom-color:var(--line);box-shadow:0 6px 20px -16px rgba(74,46,26,.4);}
-.nav__brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:22px;color:var(--brown);line-height:1;}
+.nav__brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:26px;color:var(--brown);line-height:1.2;}
 .nav__brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;}
-.nav__brand span{color:var(--gold);}
+.nav__brand span{color:var(--olive-dark);}
 .nav__links{display:flex;gap:6px;margin-inline-start:auto;}
 .nav__links a{padding:8px 14px;border-radius:999px;font-size:14.5px;color:var(--ink-soft);transition:background .2s;}
 .nav__links a:hover{background:var(--cream);color:var(--brown);}
@@ -136,7 +137,7 @@ input,select,textarea{font:inherit;color:inherit;}
 
 /* ---------- hero ---------- */
 
-.hero{position:relative;background:radial-gradient(120% 90% at 85% 10%,#FFE7B0 0%,var(--cream) 55%,#F4E7CC 100%);overflow:hidden;}
+.hero{position:relative;background:radial-gradient(120% 90% at 85% 10%,#F7E7BC 0%,var(--cream) 55%,#EFE3C6 100%);overflow:hidden;}
 .hero__inner{
   display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:40px;
   padding-block:clamp(40px,7vw,88px);
@@ -151,7 +152,7 @@ input,select,textarea{font:inherit;color:inherit;}
   background:var(--paper);box-shadow:0 30px 60px -30px rgba(74,46,26,.45);display:grid;place-items:center;overflow:hidden;}
 .hero__logo img{width:100%;height:100%;object-fit:cover;}
 .hero__logo .latin{font-size:54px;color:var(--brown);}
-.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:14px;background:var(--kufiya);opacity:.85;}
+.hero::after{content:"";position:absolute;inset:auto 0 0 0;height:12px;background:var(--flag);z-index:2;}
 /* background collage of featured products, behind a cream veil so the text stays readable */
 .hero__bg{position:absolute;inset:0;z-index:0;}
 .hero__grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:4px;}
@@ -159,7 +160,7 @@ input,select,textarea{font:inherit;color:inherit;}
 .hero__tile:nth-child(n+7){display:none;}
 .hero__tile img{width:100%;height:100%;object-fit:cover;}
 .hero__bg::after{content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(255,248,232,.55) 0%,rgba(255,248,232,.88) 45%,rgba(255,248,232,.95) 100%);}
+  background:linear-gradient(90deg,rgba(252,246,232,.55) 0%,rgba(252,246,232,.88) 45%,rgba(252,246,232,.95) 100%);}
 .hero__inner{position:relative;z-index:1;}
 @media (max-width:760px){
   .hero__grid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;}
@@ -177,11 +178,11 @@ input,select,textarea{font:inherit;color:inherit;}
 .section--tight{padding-block:clamp(36px,5vw,60px);}
 .section--cream{background:var(--cream);}
 .shead{text-align:center;max-width:640px;margin:0 auto 32px;}
-.eyebrow{display:inline-block;font-family:var(--display);color:var(--gold);font-size:19px;margin-bottom:4px;}
+.eyebrow{display:inline-block;font-family:var(--display);color:var(--gold);font-size:22px;margin-bottom:2px;}
 .shead h2{font-size:clamp(26px,3.6vw,36px);font-weight:700;color:var(--brown-dark);line-height:1.3;}
 .shead p{color:var(--muted);margin-top:8px;}
 
-.kufiya-rule{height:10px;background:var(--kufiya);opacity:.8;border-radius:2px;}
+.kufiya-rule{height:9px;background:var(--flag);border-radius:3px;}
 
 /* ---------- filters ---------- */
 
@@ -243,8 +244,8 @@ input,select,textarea{font:inherit;color:inherit;}
 .offers{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;}
 .offer{
   position:relative;display:flex;gap:16px;flex:1 1 340px;max-width:420px;
-  background:linear-gradient(135deg,#FFF4DC 0%,#FFE6B8 100%);border-radius:var(--r);
-  padding:14px;overflow:hidden;box-shadow:0 10px 26px -16px rgba(217,150,43,.7);
+  background:linear-gradient(135deg,#FFF7E4 0%,#F4E1B0 100%);border-radius:var(--r);border:1px solid #EAD39A;
+  padding:14px;overflow:hidden;box-shadow:0 10px 26px -16px rgba(196,154,54,.75);
 }
 .offer::after{content:"";position:absolute;inset:auto -30px -30px auto;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);pointer-events:none;}
 .offer__media{position:relative;flex:none;width:132px;height:132px;border-radius:var(--r-sm);background:#fff;overflow:hidden;display:grid;place-items:center;font-size:44px;}
@@ -303,7 +304,7 @@ input,select,textarea{font:inherit;color:inherit;}
 /* ---------- footer ---------- */
 
 .foot{background:var(--brown-dark);color:#E9DFCF;padding-top:48px;position:relative;}
-.foot::before{content:"";position:absolute;inset:0 0 auto 0;height:10px;background:var(--kufiya);filter:invert(1);opacity:.25;}
+.foot::before{content:"";position:absolute;inset:0 0 auto 0;height:9px;background:var(--flag);}
 .foot__top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-bottom:34px;}
 .foot__brand{font-family:var(--display);font-size:26px;color:#fff;margin-bottom:8px;display:flex;align-items:center;gap:10px;}
 .foot__brand img{width:54px;height:54px;border-radius:50%;}

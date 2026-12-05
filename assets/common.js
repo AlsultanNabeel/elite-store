@@ -184,8 +184,8 @@
       else el.textContent = v;
     });
 
-    if (s.storeLatin) {
-      document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = s.storeLatin; });
+    if (s.storeName) {
+      document.querySelectorAll("[data-brand]").forEach(function (el) { el.textContent = s.storeName; });
     }
     if (s.storeName) {
       document.querySelectorAll("[data-about-link]").forEach(function (a) { a.textContent = "عن " + s.storeName; });

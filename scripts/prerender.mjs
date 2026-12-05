@@ -143,7 +143,7 @@ ${extra}
 
 function nav(prefix) {
   return `<nav class="nav is-stuck" id="nav">
-  <a href="${prefix}" class="nav__brand"><img src="${prefix}assets/logo.png" alt="" width="46" height="46"><span data-brand>${esc(STORE.storeLatin)}</span></a>
+  <a href="${prefix}" class="nav__brand"><img src="${prefix}assets/logo.png" alt="" width="46" height="46"><span data-brand>${esc(STORE.storeName)}</span></a>
   <div class="nav__links" id="navLinks">
     <a href="${prefix}#offers">العروض</a>
     <a href="${prefix}#catalog">المنتجات</a>
@@ -160,7 +160,7 @@ function foot(prefix) {
   <div class="wrap">
     <div class="foot__top">
       <div>
-        <div class="foot__brand"><img src="${prefix}assets/logo.png" alt="" width="54" height="54"><span data-brand>${esc(STORE.storeLatin)}</span></div>
+        <div class="foot__brand"><img src="${prefix}assets/logo.png" alt="" width="54" height="54"><span data-brand>${esc(STORE.storeName)}</span></div>
         <p>${esc(STORE.tagline)}</p>
       </div>
       <div><h4>روابط</h4><ul>
@@ -227,7 +227,7 @@ function productPage(p, all) {
   const related = all.filter((o) => o.id !== p.id).slice(0, 4);
   const relatedHtml = related.length
     ? `<section class="section section--cream section--tight"><div class="wrap">
-        <div class="shead"><span class="eyebrow">More</span><h2>ممكن يعجبك كمان</h2></div>
+        <div class="shead"><span class="eyebrow">كمان من عندنا</span><h2>ممكن يعجبك كمان</h2></div>
         <div class="grid">${related.map((o, i) => R.cardHtml(o, i, prefix)).join("")}</div>
       </div></section>`
     : "";

@@ -8,9 +8,9 @@
 
 window.SITE = {
   // Identity
-  name: "إيليت",
-  latin: "Elite Food",
-  brand: "Elite Food",       // shown instead of a photo when a product has none
+  name: "طيبات الدار",
+  latin: "Tayebat Al Dar",
+  brand: "طيبات الدار",      // shown instead of a photo when a product has none
   emoji: "🫒",               // first line of WhatsApp messages
   tagline: "خبز حبة كاملة صحي، وأفوكادو وفواكه مختارة — توصيل لحد بابك في 6 أكتوبر.",
 
@@ -23,9 +23,9 @@ window.SITE = {
   city: "6th of October City",
 
   // Links
-  url: "https://alsultannabeel.github.io/elite-store",
-  base: "/elite-store",
-  fonts: "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap",
+  url: "https://alsultannabeel.github.io/tayebat-aldar",
+  base: "/tayebat-aldar",
+  fonts: "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@700&display=swap",
 
   // Contact (fallbacks — real values come from the admin panel)
   whatsapp: "201096945066",
@@ -33,7 +33,7 @@ window.SITE = {
   currency: "EGP",
 
   // Order number prefix — must differ from the other stores on this Firebase
-  orderPrefix: "EF",
+  orderPrefix: "TD",
 
   // All stores share one Firebase project; each has its own collections
   col: {
@@ -49,7 +49,7 @@ window.SITE = {
 window.AREAS_FALLBACK = "كل مناطق 6 أكتوبر=30";
 
 window.orderNumber = function (id) {
-  return (window.SITE.orderPrefix || "EF") + "-" + String(id || "").slice(-6).toUpperCase();
+  return (window.SITE.orderPrefix || "TD") + "-" + String(id || "").slice(-6).toUpperCase();
 };
 
 // The build script reads this file too, so the browser and the build share one slugify

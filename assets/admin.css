@@ -9,7 +9,7 @@ body.admin{background:var(--cream);}
   background:#fff;width:100%;max-width:380px;padding:44px 38px 38px;
   border:1px solid var(--line);text-align:center;
 }
-.login__brand{font-family:var(--display);font-size:26px;color:var(--brown);margin-bottom:6px;}
+.login__brand{font-family:var(--display);font-size:30px;color:var(--brown);margin-bottom:6px;}
 .login__brand span{color:var(--gold);}
 .login__box p{color:var(--muted);font-size:13px;margin-bottom:30px;}
 .login__box .field{text-align:start;}

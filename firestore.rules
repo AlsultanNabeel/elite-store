@@ -3,7 +3,7 @@
 // This Firebase project serves THREE stores, each with its own collections:
 //   Ezoo for Shopping →  products       / settings       / orders
 //   سَكَن              →  sakan_products / sakan_settings / sakan_orders
-//   Elite Food         →  elite_products / elite_offers / elite_settings / elite_orders
+//   طيبات الدار (Elite)  →  elite_products / elite_offers / elite_settings / elite_orders
 //
 // ⚠️ Firebase keeps ONE rules file for the whole project. This copy (in the
 // elite repo) contains all three stores. If you publish the older copy from the
@@ -146,7 +146,7 @@ service cloud.firestore {
       allow create: if isAdmin() || validOrder('sakan_products', 'sakan_settings');
     }
 
-    // ==================== Elite Food ====================
+    // ==================== طيبات الدار (elite_* collections) ====================
     // Lines are either a product (type 'p') or an offer (type 'o'). Each line's
     // price must match the database; offers must be live; products respect minQty.
 

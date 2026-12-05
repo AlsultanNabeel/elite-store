@@ -4,4 +4,4 @@ Disallow: /admin.html
 Disallow: /checkout.html
 Disallow: /order.html
 
-Sitemap: https://alsultannabeel.github.io/elite-store/sitemap.xml
+Sitemap: https://alsultannabeel.github.io/tayebat-aldar/sitemap.xml

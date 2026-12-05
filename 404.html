@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إيليت</title>
+<title>طيبات الدار</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F6F1E6">
-<link rel="icon" href="/elite-store/assets/favicon.png" type="image/png">
+<meta name="theme-color" content="#F6EEDC">
+<link rel="icon" href="/tayebat-aldar/assets/favicon.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/elite-store/assets/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tayebat-aldar/assets/style.css">
 </head>
 <body>
 
 <nav class="nav is-stuck" id="nav">
-  <a href="/elite-store/" class="nav__brand"><img src="/elite-store/assets/logo.png" alt="" width="46" height="46"><span data-brand>Elite Food</span></a>
+  <a href="/tayebat-aldar/" class="nav__brand"><img src="/tayebat-aldar/assets/logo.png" alt="" width="46" height="46"><span data-brand>طيبات الدار</span></a>
   <div class="nav__links" id="navLinks">
-    <a href="/elite-store/#catalog">المنتجات</a>
-    <a href="/elite-store/#delivery">التوصيل والدفع</a>
-    <a href="/elite-store/order.html">تتبّع طلبك</a>
+    <a href="/tayebat-aldar/#catalog">المنتجات</a>
+    <a href="/tayebat-aldar/#delivery">التوصيل والدفع</a>
+    <a href="/tayebat-aldar/order.html">تتبّع طلبك</a>
   </div>
   <button type="button" class="nav__cart" data-cart-open>السلة <b data-cart-count hidden></b></button>
   <button class="nav__burger" id="burger" aria-label="القائمة" aria-expanded="false"><i></i><i></i><i></i></button>
@@ -29,17 +29,17 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="/elite-store/firebase-config.js"></script>
-<script src="/elite-store/site-config.js"></script>
-<script src="/elite-store/assets/common.js"></script>
-<script src="/elite-store/assets/render.js"></script>
-<script src="/elite-store/assets/cart.js"></script>
+<script src="/tayebat-aldar/firebase-config.js"></script>
+<script src="/tayebat-aldar/site-config.js"></script>
+<script src="/tayebat-aldar/assets/common.js"></script>
+<script src="/tayebat-aldar/assets/render.js"></script>
+<script src="/tayebat-aldar/assets/cart.js"></script>
 <script>
 /* Product pages are built every hour. A product added a minute ago has no page
    yet, so it's rendered here straight from the database instead of a 404. */
 (function () {
   var out = document.getElementById("out");
-  var base = "/elite-store";
+  var base = "/tayebat-aldar";
 
   function notFound() {
     out.innerHTML = '<div class="co__empty" style="padding:80px 0;"><h1>الصفحة دي مش موجودة</h1>' +
