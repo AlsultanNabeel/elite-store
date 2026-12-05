@@ -205,6 +205,8 @@
       if (anyCost) batch.set(A.costsRef, costPatch, { merge: true });
       await batch.commit();
 
+      var covers = {};   // product id → card image, reused by offers below
+      A.products().forEach(function (p) { if (p.thumb) covers[p.id] = p.thumb; });
       var withImgs = todo.filter(function (r) { return r.images && r.images.length; });
       for (var k = 0; k < withImgs.length; k++) {
         var r = withImgs[k];
@@ -217,6 +219,7 @@
           await ref.collection("assets").doc(String(i + 1)).set({ data: r.images[i], order: i });
         }
         await ref.update({ thumb: cover, imageCount: r.images.length, updatedAt: TS });
+        covers[ref.id] = cover;
       }
       // Offers last: new products in this file now have ids
       if (offTodo.length) {
@@ -225,6 +228,7 @@
         offTodo.forEach(function (r) {
           var d = Object.assign({}, r.data);
           d.items = r.items.map(function (it) { return { id: it.ref.id || it.ref.row.newId, qty: it.qty }; });
+          if (d.items[0] && covers[d.items[0].id]) d.thumb = covers[d.items[0].id];
           d.endsAt = d.endsAt ? firebase.firestore.Timestamp.fromMillis(d.endsAt) : null;
           d.updatedAt = TS;
           if (r.id) ob.update(OFF.doc(r.id), d);
