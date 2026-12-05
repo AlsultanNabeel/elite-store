@@ -115,5 +115,23 @@
     "</article>";
   }
 
-  W.render = { esc: esc, ad: ad, t: t, money: money, num: num, productUrl: productUrl, buyBox: buyBox, cardHtml: cardHtml, offerHtml: offerHtml };
+  /* Hero mosaic: products marked "featured" (admin), in their order; one big + up to 4 small */
+  function heroPick(products) {
+    var withImg = products.filter(function (p) { return p.cover && p.stock !== "out"; });
+    var feat = withImg.filter(function (p) { return p.featured; });
+    return (feat.length ? feat : withImg).slice(0, 5);
+  }
+  function heroHtml(products, prefix) {
+    prefix = prefix || "";
+    var list = heroPick(products);
+    if (list.length < 2) return "";
+    return list.map(function (p, i) {
+      var src = /^data:|^https?:/.test(p.cover) ? p.cover : prefix + p.cover;
+      return '<a class="hero__tile' + (i === 0 ? " hero__tile--big" : "") + '" href="' + productUrl(p, prefix) + '">' +
+        '<img src="' + esc(src) + '" alt="' + esc(ad(p.name)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ">" +
+        '<span class="hero__label">' + t(p.name) + "</span></a>";
+    }).join("");
+  }
+
+  W.render = { heroHtml: heroHtml, esc: esc, ad: ad, t: t, money: money, num: num, productUrl: productUrl, buyBox: buyBox, cardHtml: cardHtml, offerHtml: offerHtml };
 })(typeof window !== "undefined" ? window : globalThis);

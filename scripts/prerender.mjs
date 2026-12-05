@@ -304,6 +304,7 @@ function normProduct(d) {
     thumb: d.thumb || "",
     imageCount: typeof d.imageCount === "number" ? d.imageCount : 0,
     order: typeof d.order === "number" ? d.order : 9999,
+    featured: d.featured === true,
     createdAt: d.createdAt || 0,
     updatedAt: d.updatedAt || 0
   };
@@ -378,6 +379,8 @@ async function main() {
     ? products.map((p, i) => R.cardHtml(p, i, "")).join("\n        ")
     : `<p class="state">المنتجات جاية قريب.</p>`;
   index = index.replace(/(<!-- BUILD:PRODUCTS -->)[\s\S]*?(<!-- \/BUILD:PRODUCTS -->)/, `$1\n        ${cards}\n        $2`);
+  const hero = R.heroHtml(products, "");
+  if (hero) index = index.replace(/(<!-- BUILD:HERO -->)[\s\S]*?(<!-- \/BUILD:HERO -->)/, `$1<div class="hero__grid">${hero}</div>$2`);
   const sig = products.map((p) => `${p.id}:${p.updatedAt || p.createdAt}`).join(",");
   index = index.replace(/<div class="grid" id="grid"[^>]*>/, `<div class="grid" id="grid" data-sig="${esc(sig)}">`);
 

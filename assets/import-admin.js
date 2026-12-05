@@ -29,15 +29,17 @@
     qty: function (v) { if (v === null || v === "") return null; var n = int(v); return n >= 0 ? n : undefined; },
     published: function (v) { return v !== false; },
     out: function (v) { return v === true; },
+    featured: function (v) { return v === true; },
     cost: function (v) { if (v === null || v === "") return null; var n = int(v); return n >= 0 ? n : undefined; }
   };
   var LABEL = {
     price: "السعر", unit: "الوحدة", minQty: "أقل كمية", compareAt: "السعر قبل الخصم", note: "السطر الصغير",
-    emoji: "الرمز", category: "القسم", desc: "الوصف", order: "الترتيب", qty: "الكمية", published: "الظهور", out: "خلصت الكمية", cost: "سعر الشرا"
+    emoji: "الرمز", category: "القسم", desc: "الوصف", order: "الترتيب", qty: "الكمية", published: "الظهور", out: "خلصت الكمية", featured: "صورة الواجهة", cost: "سعر الشرا"
   };
 
   function current(p, k) {
     if (k === "out") return p.stock === "out";
+    if (k === "featured") return p.featured === true;
     if (k === "compareAt") return p.compareAt || null;
     if (k === "cost") { var c = A.costs()[p.id]; return typeof c === "number" ? c : null; }
     return p[k];
@@ -45,7 +47,7 @@
 
   function show(v, k) {
     if (k === "published") return v ? "ظاهر" : "مخفي";
-    if (k === "out") return v ? "آه" : "لأ";
+    if (k === "out" || k === "featured") return v ? "آه" : "لأ";
     if (v === null || v === "" || v === undefined) return "—";
     if (k === "price" || k === "compareAt" || k === "cost") return formatPrice(v);
     return String(v).length > 40 ? String(v).slice(0, 40) + "…" : String(v);

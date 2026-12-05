@@ -36,6 +36,7 @@
       cover: d.thumb || "",
       slug: (d.slug || "").trim(),
       order: typeof d.order === "number" ? d.order : 9999,
+      featured: d.featured === true,
       createdAt: ms(d.createdAt),
       updatedAt: ms(d.updatedAt)
     };
@@ -65,6 +66,18 @@
 
   function signature(list) {
     return list.map(function (p) { return p.id + ":" + (p.updatedAt || p.createdAt); }).join(",");
+  }
+
+  /* ---------- hero mosaic ---------- */
+
+  var heroEl = document.getElementById("heroGrid");
+  var heroKey = "";
+  function renderHero() {
+    if (!heroEl) return;
+    var html = R.heroHtml(products, "");
+    if (!html || html === heroKey) return;
+    heroKey = html;
+    heroEl.innerHTML = '<div class="hero__grid">' + html + "</div>";
   }
 
   /* ---------- catalog ---------- */
@@ -141,6 +154,7 @@
     db.collection(SITE.col.products).where("published", "==", true).onSnapshot(function (snap) {
       products = snap.docs.map(normProduct).sort(byOrder);
       gotProducts = true;
+      renderHero();
       renderFilters();
       if (!(grid.dataset.sig && grid.dataset.sig === signature(products) && active === ALL)) renderGrid();
       else observeReveal(grid);

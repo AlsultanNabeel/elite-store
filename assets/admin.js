@@ -120,6 +120,7 @@
       thumb: d.thumb || "",
       qty: typeof d.qty === "number" ? d.qty : null,
       order: typeof d.order === "number" ? d.order : 9999,
+      featured: d.featured === true,
       createdAt: d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : 0
     };
   }
@@ -192,6 +193,7 @@
       var badges = p.published ? '<span class="badge badge--live">ظاهر</span>' : '<span class="badge badge--hidden">مخفي</span>';
       if (p.stock === "out") badges += ' <span class="badge badge--out">خلصت</span>';
       if (p.compareAt > p.price) badges += ' <span class="badge badge--new">خصم</span>';
+      if (p.featured) badges += ' <span class="badge badge--ship">بالواجهة</span>';
       if (p.category) badges += ' <span class="badge">' + esc(p.category) + "</span>";
       if (p.minQty > 1) badges += ' <span class="badge">أقل ' + p.minQty + "</span>";
       if (typeof p.qty === "number") badges += ' <span class="badge">متبقي ' + p.qty + "</span>";
@@ -298,6 +300,7 @@
     $("fDesc").value = p ? p.desc : "";
     $("fPublished").checked = p ? p.published : true;
     $("fOut").checked = p ? p.stock === "out" : false;
+    $("fFeatured").checked = p ? p.featured : false;
     renderShots();
     $("sheet").classList.add("open");
 
@@ -368,6 +371,7 @@
         stock: $("fOut").checked || qty === 0 ? "out" : "in",
         qty: qty,
         published: $("fPublished").checked,
+        featured: $("fFeatured").checked,
         thumb: cover,
         imageCount: shots.length,
         order: isNaN(order) ? 0 : order,
