@@ -64,12 +64,16 @@
         patch[k] = v;
         changes.push(LABEL[k] + ": " + (old ? show(current(old, k), k) + " ← " : "") + show(v, k));
       });
+      var imgs = Array.isArray(row.images)
+        ? row.images.filter(function (d) { return /^data:image\/(jpeg|jpg|png|webp);base64,/.test(String(d)); }).slice(0, 5)
+        : null;
+      if (imgs && imgs.length) changes.push("الصور: " + imgs.length);
       if (!old) {
         if (!patch.price) return { kind: "bad", name: name, why: "منتج جديد من غير سعر" };
         if (!patch.unit) patch.unit = "كيلو";
-        return { kind: "new", name: name, patch: patch, changes: changes };
+        return { kind: "new", name: name, patch: patch, changes: changes, images: imgs };
       }
-      return { kind: changes.length ? "upd" : "same", name: name, id: old.id, patch: patch, changes: changes };
+      return { kind: changes.length ? "upd" : "same", name: name, id: old.id, patch: patch, changes: changes, images: imgs };
     });
   }
 
@@ -141,6 +145,7 @@
         if (r.kind === "new") {
           var ref = COL.doc();
           id = ref.id;
+          r.newId = id;
           batch.set(ref, Object.assign({
             name: r.name, minQty: 1, compareAt: null, note: "", emoji: "", category: "", desc: "",
             qty: null, stock: "in", published: true, thumb: "", imageCount: 0, order: 0,
@@ -157,6 +162,20 @@
       // Purchase prices go to the admin-only doc, never onto the public product
       if (anyCost) batch.set(A.costsRef, costPatch, { merge: true });
       await batch.commit();
+
+      var withImgs = todo.filter(function (r) { return r.images && r.images.length; });
+      for (var k = 0; k < withImgs.length; k++) {
+        var r = withImgs[k];
+        setMsg("جاري رفع الصور… (" + (k + 1) + " من " + withImgs.length + ")", "busy");
+        var ref = COL.doc(r.newId || r.id);
+        var cover = await A.compress(r.images[0], 520, 0.62);
+        var old = await ref.collection("assets").get();
+        await Promise.all(old.docs.map(function (d) { return d.ref.delete(); }));
+        for (var i = 0; i < r.images.length; i++) {
+          await ref.collection("assets").doc(String(i + 1)).set({ data: r.images[i], order: i });
+        }
+        await ref.update({ thumb: cover, imageCount: r.images.length, updatedAt: TS });
+      }
       setMsg("اتطبّق ✓ (" + todo.length + " منتج)", "ok");
       plan = [];
       setTimeout(close, 900);

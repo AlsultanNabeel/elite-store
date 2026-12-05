@@ -5,3 +5,4 @@ node_modules/
 .github/modernize/
 assets/brand/
 scripts/brand-assets.py
+scripts/make-update.py
