@@ -33,10 +33,18 @@
       return '<div class="co__line">' +
         '<div class="co__lmedia">' + cartMedia(i) + '<span class="co__lqty">' + esc(qtyLabel(i.qty, "")) + "</span></div>" +
         '<div class="co__lname">' + esc(i.name) +
-          "<small>" + esc(qtyLabel(i.qty, i.unit)) + " × " + esc(formatPrice(i.price)) + "</small></div>" +
+          "<small>" + esc(qtyLabel(i.qty, i.unit)) + " × " + esc(formatPrice(i.price)) + "</small>" +
+          (i.schedule ? "<small>🗓 " + esc(i.schedule) + "</small>" : "") + "</div>" +
         '<div class="co__lprice">' + esc(formatPrice(i.price * i.qty)) + "</div>" +
       "</div>";
     }).join("");
+
+    var sched = items.filter(function (i) { return i.schedule; });
+    var box = $("coSched");
+    if (box) {
+      box.innerHTML = sched.map(function (i) { return "🗓 <b>" + esc(i.name) + "</b>: " + esc(i.schedule); }).join("<br>");
+      box.hidden = !sched.length;
+    }
 
     var sub = cartSubtotal();
     var ship = shippingFor($("cArea").value);
@@ -132,7 +140,9 @@
       .then(function (ref) {
         var num = orderNumber(ref.id);
         var lines = ["السلام عليكم " + (SITE.emoji || ""), "طلب جديد رقم: " + num, ""];
-        items.forEach(function (i) { lines.push("• " + i.name + " — " + qtyLabel(i.qty, i.unit)); });
+        items.forEach(function (i) {
+          lines.push("• " + i.name + " — " + qtyLabel(i.qty, i.unit) + (i.schedule ? " (" + i.schedule + ")" : ""));
+        });
         lines.push("", "المجموع: " + formatPrice(sub));
         lines.push("التوصيل: " + (ship > 0 ? formatPrice(ship) : "مجاني"));
         lines.push("الإجمالي: " + formatPrice(sub + ship));
@@ -178,6 +188,7 @@
         if (price !== i.price) notes.push("سعر " + i.name + " بقى " + formatPrice(price));
         i.price = price;
         if (i.type !== "o") {
+          i.schedule = d.schedule || "";
           i.minQty = Math.max(1, Number(d.minQty) || 1);
           i.unit = d.unit || i.unit;
           i.max = typeof d.qty === "number" ? d.qty : null;

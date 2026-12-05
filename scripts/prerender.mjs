@@ -189,6 +189,7 @@ function detail(p, images, prefix) {
   const meta = [
     p.category ? `<div><dt>القسم</dt><dd>${esc(p.category)}</dd></div>` : "",
     `<div><dt>التوفّر</dt><dd>${p.stock === "out" ? "خلصت الكمية" : "متوفّر"}</dd></div>`,
+    p.schedule ? `<div><dt>مواعيد التوصيل</dt><dd>${t(p.schedule)}</dd></div>` : "",
     p.minQty > 1 ? `<div><dt>أقل طلب</dt><dd>${num(p.minQty)} ${t(p.unit)}</dd></div>` : "",
     `<div><dt>التوصيل</dt><dd>${esc(STORE.areas.join("، "))} — 6 أكتوبر</dd></div>`,
     `<div><dt>الدفع</dt><dd>كاش عند الاستلام، محفظة إلكترونية، أو إنستا باي</dd></div>`
@@ -198,7 +199,7 @@ function detail(p, images, prefix) {
   const buy = R.buyBox({
     id: p.id, type: "p", name: p.name, price: p.price, unit: p.unit, min: p.minQty,
     max: typeof p.qty === "number" ? p.qty : null, out: p.stock === "out",
-    thumb: images[0] ? prefix + images[0] : "", emoji: p.emoji, slug: p.slug
+    thumb: images[0] ? prefix + images[0] : "", emoji: p.emoji, slug: p.slug, schedule: p.schedule
   }).replace('class="card__actions"', 'class="card__actions pd__buy"');
   const ask = `السلام عليكم، استفسار عن ${p.name}\n${url}`;
 
@@ -295,6 +296,7 @@ function normProduct(d) {
     unit: d.unit || "",
     minQty: Math.max(1, Number(d.minQty) || 1),
     note: d.note || "",
+    schedule: d.schedule || "",
     emoji: d.emoji || "",
     desc: d.desc || "",
     category: (d.category || "").trim(),

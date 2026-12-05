@@ -29,6 +29,7 @@
       unit: d.unit || "",
       minQty: Math.max(1, Number(d.minQty) || 1),
       note: d.note || "",
+      schedule: d.schedule || "",
       emoji: d.emoji || "",
       category: (d.category || "").trim(),
       stock: d.stock === "out" ? "out" : "in",

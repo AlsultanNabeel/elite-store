@@ -46,7 +46,7 @@
     else items.push({
       type: type, id: p.id, name: p.name, price: Number(p.price) || 0,
       unit: p.unit || "", minQty: min, max: max,
-      thumb: p.thumb || "", emoji: p.emoji || "", slug: p.slug || "", qty: want
+      thumb: p.thumb || "", emoji: p.emoji || "", slug: p.slug || "", schedule: p.schedule || "", qty: want
     });
     save();
     toast(p.name);
@@ -206,7 +206,8 @@
       max: b.dataset.max === "" || b.dataset.max == null ? null : Number(b.dataset.max),
       thumb: add.dataset.thumb || "",
       emoji: add.dataset.emoji || "",
-      slug: add.dataset.slug || ""
+      slug: add.dataset.slug || "",
+      schedule: add.dataset.schedule || ""
     }, buyQty(b));
 
     if (!ok) {

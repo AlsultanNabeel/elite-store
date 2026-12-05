@@ -22,6 +22,7 @@
     minQty: function (v) { var n = int(v); return n >= 1 ? n : 1; },
     compareAt: function (v) { var n = int(v); return n > 0 ? n : null; },
     note: str,
+    schedule: str,
     emoji: str,
     category: str,
     desc: str,
@@ -33,7 +34,7 @@
     cost: function (v) { if (v === null || v === "") return null; var n = int(v); return n >= 0 ? n : undefined; }
   };
   var LABEL = {
-    price: "السعر", unit: "الوحدة", minQty: "أقل كمية", compareAt: "السعر قبل الخصم", note: "السطر الصغير",
+    price: "السعر", unit: "الوحدة", minQty: "أقل كمية", compareAt: "السعر قبل الخصم", note: "السطر الصغير", schedule: "أيام التوصيل",
     emoji: "الرمز", category: "القسم", desc: "الوصف", order: "الترتيب", qty: "الكمية", published: "الظهور", out: "خلصت الكمية", featured: "صورة الواجهة", cost: "سعر الشرا"
   };
 

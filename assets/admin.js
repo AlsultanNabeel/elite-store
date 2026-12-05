@@ -111,6 +111,7 @@
       unit: d.unit || "",
       minQty: Math.max(1, Number(d.minQty) || 1),
       note: d.note || "",
+      schedule: d.schedule || "",
       emoji: d.emoji || "",
       desc: d.desc || "",
       category: (d.category || "").trim(),
@@ -292,6 +293,7 @@
     $("fMin").value = p && p.minQty > 1 ? p.minQty : "";
     $("fCompare").value = p && p.compareAt ? p.compareAt : "";
     $("fNote").value = p ? p.note : "";
+    $("fSchedule").value = p ? p.schedule : "";
     $("fCategory").value = p ? p.category : "";
     $("fOrder").value = p && p.order !== 9999 ? p.order : "";
     $("fQty").value = p && typeof p.qty === "number" ? p.qty : "";
@@ -365,6 +367,7 @@
         minQty: Math.max(1, Math.round(Number($("fMin").value)) || 1),
         compareAt: compare > price ? compare : null,
         note: $("fNote").value.trim(),
+        schedule: $("fSchedule").value.trim(),
         emoji: $("fEmoji").value.trim(),
         desc: $("fDesc").value.trim(),
         category: $("fCategory").value.trim(),

@@ -34,7 +34,8 @@
       '<button type="button" class="add" data-add="' + esc(o.id) + '" data-type="' + (o.type || "p") + '"' +
         ' data-name="' + esc(o.name) + '" data-price="' + (Number(o.price) || 0) + '"' +
         ' data-unit="' + esc(o.unit || "") + '" data-thumb="' + esc(o.thumb || "") + '"' +
-        ' data-emoji="' + esc(o.emoji || "") + '" data-slug="' + esc(o.slug || "") + '">أضف</button>' +
+        ' data-emoji="' + esc(o.emoji || "") + '" data-slug="' + esc(o.slug || "") + '"' +
+        (o.schedule ? ' data-schedule="' + esc(ad(o.schedule)) + '"' : "") + '>أضف</button>' +
     "</div>";
   }
 
@@ -63,11 +64,12 @@
       '<div class="card__body">' +
         '<h3 class="card__name"><a href="' + url + '">' + t(p.name) + "</a></h3>" +
         (p.note ? '<div class="card__note">' + t(p.note) + "</div>" : "") +
+        (p.schedule ? '<div class="card__sched">🗓 ' + t(p.schedule) + "</div>" : "") +
         (Number(p.minQty) > 1 ? '<div class="card__note">أقل طلب ' + num(p.minQty) + " " + t(p.unit || "") + "</div>" : "") +
         '<div class="card__price">' + price + "</div>" +
         buyBox({ id: p.id, type: "p", name: p.name, price: p.price, unit: p.unit, min: p.minQty,
                  max: typeof p.qty === "number" ? p.qty : null, out: p.stock === "out",
-                 thumb: src, emoji: p.emoji, slug: p.slug }) +
+                 thumb: src, emoji: p.emoji, slug: p.slug, schedule: p.schedule }) +
       "</div>" +
     "</article>";
   }
