@@ -131,7 +131,10 @@
   }
 
   function worth() {
-    return parts.reduce(function (t, it) { var p = product(it.id); return t + (p ? p.price * it.qty : 0); }, 0);
+    return parts.reduce(function (t, it) {
+      var p = product(it.id);
+      return t + (p ? (p.compareAt > p.price ? p.compareAt : p.price) * it.qty : 0);
+    }, 0);
   }
 
   function renderParts() {

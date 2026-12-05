@@ -83,7 +83,15 @@
     var partsText = parts.join(" + ");
     var titleN = ad(o.title).replace(/\s+/g, " ").trim();
     var showParts = parts.length && partsText.replace(/\s+/g, " ").trim() !== titleN;
-    var save = Number(o.compareAt) > Number(o.price) ? Number(o.compareAt) - Number(o.price) : 0;
+    // "Before" = the products' original prices (before their own discount) × quantities
+    var worth = (o.items || []).reduce(function (sum, it) {
+      var p = byId[it.id];
+      if (!p) return sum;
+      var base = Number(p.compareAt) > Number(p.price) ? Number(p.compareAt) : Number(p.price);
+      return sum + base * (Number(it.qty) || 0);
+    }, 0);
+    var was = Math.max(worth, Number(o.compareAt) || 0);
+    var save = was > Number(o.price) ? was - Number(o.price) : 0;
     var src = o.cover ? (/^data:|^https?:/.test(o.cover) ? o.cover : prefix + o.cover) : "";
     var media = src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : esc(o.emoji || "🎁");
     var ends = o.endsAt
@@ -97,7 +105,7 @@
         (showParts ? '<div class="offer__parts">' + esc(partsText) + "</div>" : "") +
         (o.desc && !save ? '<p class="offer__desc">' + t(o.desc) + "</p>" : "") +
         '<div class="offer__price"><span class="price__now">' + money(o.price) + "</span>" +
-          (save ? '<del class="price__was">' + money(o.compareAt) + "</del>" : "") + "</div>" +
+          (save ? '<del class="price__was">' + money(was) + "</del>" : "") + "</div>" +
         (save ? '<div class="offer__save">وفّر ' + money(save) + "</div>" : "") +
         ends +
         buyBox({ id: o.id, type: "o", name: o.title, price: o.price, unit: "", min: 1,

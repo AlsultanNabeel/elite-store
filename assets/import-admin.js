@@ -88,10 +88,11 @@
     var byTitle = {};
     offers.forEach(function (o) { byTitle[o.title.trim()] = o; });
     var known = {};
-    A.products().forEach(function (p) { known[p.name.trim()] = { id: p.id, price: p.price }; });
+    A.products().forEach(function (p) { known[p.name.trim()] = { id: p.id, price: p.compareAt > p.price ? p.compareAt : p.price }; });
     productRows.forEach(function (r) {
-      if (r.kind === "new") known[r.name] = { row: r, price: r.patch.price };
-      else if (r.kind !== "bad" && r.patch.price) known[r.name].price = r.patch.price;
+      var base = function (pt, fallback) { return pt.compareAt > (pt.price || 0) ? pt.compareAt : (pt.price || fallback); };
+      if (r.kind === "new") known[r.name] = { row: r, price: base(r.patch, 0) };
+      else if (r.kind !== "bad" && known[r.name] && (r.patch.price || r.patch.compareAt)) known[r.name].price = base(r.patch, known[r.name].price);
     });
     return (list || []).map(function (o) {
       var title = str(o && o.title);
