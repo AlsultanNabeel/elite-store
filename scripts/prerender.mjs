@@ -27,7 +27,7 @@ for (const f of ["site-config.js", "assets/render.js"]) {
 }
 const SITE = W.SITE;
 const R = W.render;
-const { esc, money, num } = R;
+const { esc, money, num, t } = R;
 
 let STORE = {
   whatsapp: SITE.whatsapp,
@@ -186,11 +186,10 @@ function detail(p, images, prefix) {
         : "")
     : `<div class="pd__main"><span class="card__empty">${esc(p.emoji || SITE.brand)}</span></div>`;
 
-  const sale = p.compareAt > p.price ? `<del>${money(p.compareAt)}</del>` : "";
   const meta = [
     p.category ? `<div><dt>القسم</dt><dd>${esc(p.category)}</dd></div>` : "",
     `<div><dt>التوفّر</dt><dd>${p.stock === "out" ? "خلصت الكمية" : "متوفّر"}</dd></div>`,
-    p.minQty > 1 ? `<div><dt>أقل كمية</dt><dd>${num(p.minQty)} ${esc(p.unit)}</dd></div>` : "",
+    p.minQty > 1 ? `<div><dt>أقل طلب</dt><dd>${num(p.minQty)} ${t(p.unit)}</dd></div>` : "",
     `<div><dt>التوصيل</dt><dd>${esc(STORE.areas.join("، "))} — ٦ أكتوبر</dd></div>`,
     `<div><dt>الدفع</dt><dd>كاش عند الاستلام أو فودافون كاش</dd></div>`
   ].join("");
@@ -207,10 +206,10 @@ function detail(p, images, prefix) {
     <div class="pd__gallery">${gallery}</div>
     <div>
       <nav class="pd__crumb"><a href="${prefix}">الرئيسية</a> ← <a href="${prefix}#catalog">المنتجات</a>${p.category ? ` ← ${esc(p.category)}` : ""}</nav>
-      <h1>${esc(p.name)}</h1>
-      <div class="pd__price">${money(p.price)}${p.unit ? ` <small>/ ${esc(p.unit)}</small>` : ""}${sale}</div>
-      ${p.note ? `<p class="pd__note">${esc(p.note)}</p>` : ""}
-      ${p.desc ? `<p class="pd__desc">${esc(p.desc)}</p>` : ""}
+      <h1>${t(p.name)}</h1>
+      <div class="pd__price"><span class="price__now">${money(p.price)}</span>${p.compareAt > p.price ? `<del class="price__was">${money(p.compareAt)}</del>` : ""}${p.unit ? `<span class="price__unit">لكل ${t(p.unit)}</span>` : ""}</div>
+      ${p.note ? `<p class="pd__note">${t(p.note)}</p>` : ""}
+      ${p.desc ? `<p class="pd__desc">${t(p.desc)}</p>` : ""}
       ${buy}
       <a class="btn btn--wa btn--block" style="margin-top:10px;" data-wa data-wa-text="${esc(ask)}" href="https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(ask)}" target="_blank" rel="noopener">استفسار على واتساب</a>
       <dl class="pd__meta" style="margin-top:22px;">${meta}</dl>

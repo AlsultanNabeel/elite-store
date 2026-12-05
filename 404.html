@@ -69,11 +69,12 @@
 
     out.innerHTML = '<article class="pd"><div class="pd__gallery">' + gallery + "</div><div>" +
       '<nav class="pd__crumb"><a href="' + base + '/">الرئيسية</a> ← <a href="' + base + '/#catalog">المنتجات</a></nav>' +
-      "<h1>" + esc(p.name) + "</h1>" +
-      '<div class="pd__price">' + render.money(p.price) + (p.unit ? " <small>/ " + esc(p.unit) + "</small>" : "") +
-        (p.compareAt > p.price ? "<del>" + render.money(p.compareAt) + "</del>" : "") + "</div>" +
-      (p.note ? '<p class="pd__note">' + esc(p.note) + "</p>" : "") +
-      (p.desc ? '<p class="pd__desc">' + esc(p.desc) + "</p>" : "") +
+      "<h1>" + render.t(p.name) + "</h1>" +
+      '<div class="pd__price"><span class="price__now">' + render.money(p.price) + "</span>" +
+        (p.compareAt > p.price ? '<del class="price__was">' + render.money(p.compareAt) + "</del>" : "") +
+        (p.unit ? '<span class="price__unit">لكل ' + render.t(p.unit) + "</span>" : "") + "</div>" +
+      (p.note ? '<p class="pd__note">' + render.t(p.note) + "</p>" : "") +
+      (p.desc ? '<p class="pd__desc">' + render.t(p.desc) + "</p>" : "") +
       render.buyBox({ id: p.id, type: "p", name: p.name, price: p.price, unit: p.unit, min: p.minQty,
         max: p.qty, out: p.stock === "out", thumb: images[0] || "", emoji: p.emoji, slug: wanted })
         .replace('class="card__actions"', 'class="card__actions pd__buy"') +

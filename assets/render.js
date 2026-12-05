@@ -9,6 +9,9 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
   function money(n) { return Number(n || 0).toLocaleString("ar-EG") + " جنيه"; }
+  // One digit style everywhere: 50 → ٥٠ (names/notes typed with English digits)
+  function ad(v) { return String(v == null ? "" : v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function t(v) { return esc(ad(v)); }
   function num(n) { return Number(n || 0).toLocaleString("ar-EG"); }
 
   function productUrl(p, prefix) {
@@ -31,7 +34,7 @@
       '<button type="button" class="add" data-add="' + esc(o.id) + '" data-type="' + (o.type || "p") + '"' +
         ' data-name="' + esc(o.name) + '" data-price="' + (Number(o.price) || 0) + '"' +
         ' data-unit="' + esc(o.unit || "") + '" data-thumb="' + esc(o.thumb || "") + '"' +
-        ' data-emoji="' + esc(o.emoji || "") + '" data-slug="' + esc(o.slug || "") + '">أضف للسلة</button>' +
+        ' data-emoji="' + esc(o.emoji || "") + '" data-slug="' + esc(o.slug || "") + '">أضف</button>' +
     "</div>";
   }
 
@@ -51,20 +54,20 @@
       ? '<span class="card__tag card__tag--sale">خصم ' + num(Math.round((1 - p.price / p.compareAt) * 100)) + "٪</span>"
       : "";
 
-    var price = money(p.price) + (p.unit ? " <small>/ " + esc(p.unit) + "</small>" : "") +
-      (Number(p.compareAt) > Number(p.price) ? "<del>" + money(p.compareAt) + "</del>" : "");
+    var price = '<span class="price__now">' + money(p.price) + "</span>" +
+      (Number(p.compareAt) > Number(p.price) ? '<del class="price__was">' + money(p.compareAt) + "</del>" : "") +
+      (p.unit ? '<span class="price__unit">لكل ' + t(p.unit) + "</span>" : "");
 
     return '<article class="card reveal" data-delay="' + (i % 4) * 60 + '">' +
       '<a class="card__media" href="' + url + '" aria-label="' + esc(p.name) + '">' + media + tag + sale + "</a>" +
       '<div class="card__body">' +
-        '<h3 class="card__name"><a href="' + url + '">' + esc(p.name) + "</a></h3>" +
-        (p.note ? '<div class="card__note">' + esc(p.note) + "</div>" : "") +
-        (Number(p.minQty) > 1 ? '<div class="card__note">أقل كمية: ' + num(p.minQty) + " " + esc(p.unit || "") + "</div>" : "") +
+        '<h3 class="card__name"><a href="' + url + '">' + t(p.name) + "</a></h3>" +
+        (p.note ? '<div class="card__note">' + t(p.note) + "</div>" : "") +
+        (Number(p.minQty) > 1 ? '<div class="card__note">أقل طلب ' + num(p.minQty) + " " + t(p.unit || "") + "</div>" : "") +
         '<div class="card__price">' + price + "</div>" +
         buyBox({ id: p.id, type: "p", name: p.name, price: p.price, unit: p.unit, min: p.minQty,
                  max: typeof p.qty === "number" ? p.qty : null, out: p.stock === "out",
                  thumb: src, emoji: p.emoji, slug: p.slug }) +
-        '<a class="card__more" href="' + url + '">التفاصيل</a>' +
       "</div>" +
     "</article>";
   }
@@ -74,8 +77,13 @@
     prefix = prefix || "";
     var parts = (o.items || []).map(function (it) {
       var p = byId[it.id];
-      return p ? num(it.qty) + " " + esc(p.unit || "") + " " + esc(p.name) : "";
+      return p ? num(it.qty) + " " + ad(p.unit || "") + " " + ad(p.name) : "";
     }).filter(Boolean);
+    // Don't repeat what the title already says ("٢ كيلو رمان" twice)
+    var partsText = parts.join(" + ");
+    var titleN = ad(o.title).replace(/\s+/g, " ").trim();
+    var showParts = parts.length && partsText.replace(/\s+/g, " ").trim() !== titleN;
+    var save = Number(o.compareAt) > Number(o.price) ? Number(o.compareAt) - Number(o.price) : 0;
     var src = o.cover ? (/^data:|^https?:/.test(o.cover) ? o.cover : prefix + o.cover) : "";
     var media = src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : esc(o.emoji || "🎁");
     var ends = o.endsAt
@@ -83,14 +91,14 @@
           new Date(o.endsAt).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }) + "</div>"
       : "";
     return '<article class="offer reveal" data-delay="' + (i % 3) * 60 + '">' +
-      '<div class="offer__media">' + media + "</div>" +
+      '<div class="offer__media">' + media + (o.badge ? '<span class="offer__badge">' + t(o.badge) + "</span>" : "") + "</div>" +
       '<div class="offer__body">' +
-        (o.badge ? '<span class="offer__badge">' + esc(o.badge) + "</span>" : "") +
-        '<h3 class="offer__title">' + esc(o.title) + "</h3>" +
-        (o.desc ? '<p class="offer__desc">' + esc(o.desc) + "</p>" : "") +
-        (parts.length ? '<div class="offer__parts">' + parts.join(" + ") + "</div>" : "") +
-        '<div class="offer__price">' + money(o.price) +
-          (Number(o.compareAt) > Number(o.price) ? "<del>" + money(o.compareAt) + "</del>" : "") + "</div>" +
+        '<h3 class="offer__title">' + t(o.title) + "</h3>" +
+        (showParts ? '<div class="offer__parts">' + esc(partsText) + "</div>" : "") +
+        (o.desc && !save ? '<p class="offer__desc">' + t(o.desc) + "</p>" : "") +
+        '<div class="offer__price"><span class="price__now">' + money(o.price) + "</span>" +
+          (save ? '<del class="price__was">' + money(o.compareAt) + "</del>" : "") + "</div>" +
+        (save ? '<div class="offer__save">وفّر ' + money(save) + "</div>" : "") +
         ends +
         buyBox({ id: o.id, type: "o", name: o.title, price: o.price, unit: "", min: 1,
                  max: typeof o.maxQty === "number" && o.maxQty > 0 ? o.maxQty : null,
@@ -99,5 +107,5 @@
     "</article>";
   }
 
-  W.render = { esc: esc, money: money, num: num, productUrl: productUrl, buyBox: buyBox, cardHtml: cardHtml, offerHtml: offerHtml };
+  W.render = { esc: esc, ad: ad, t: t, money: money, num: num, productUrl: productUrl, buyBox: buyBox, cardHtml: cardHtml, offerHtml: offerHtml };
 })(typeof window !== "undefined" ? window : globalThis);

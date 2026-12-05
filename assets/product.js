@@ -26,8 +26,9 @@
     var price = Number(d.price) || 0;
     var el = document.querySelector(".pd__price");
     if (el) {
-      el.innerHTML = render.money(price) + (d.unit ? " <small>/ " + esc(d.unit) + "</small>" : "") +
-        (Number(d.compareAt) > price ? "<del>" + render.money(d.compareAt) + "</del>" : "");
+      el.innerHTML = '<span class="price__now">' + render.money(price) + "</span>" +
+        (Number(d.compareAt) > price ? '<del class="price__was">' + render.money(d.compareAt) + "</del>" : "") +
+        (d.unit ? '<span class="price__unit">لكل ' + render.t(d.unit) + "</span>" : "");
     }
     add.dataset.price = price;
     if (d.stock === "out") { add.disabled = true; add.textContent = "خلصت الكمية"; }
