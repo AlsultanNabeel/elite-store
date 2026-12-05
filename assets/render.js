@@ -8,11 +8,11 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-  function money(n) { return Number(n || 0).toLocaleString("ar-EG") + " جنيه"; }
-  // One digit style everywhere: 50 → ٥٠ (names/notes typed with English digits)
-  function ad(v) { return String(v == null ? "" : v).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }); }
+  function money(n) { return Number(n || 0).toLocaleString("en-US") + " جنيه"; }
+  // One digit style everywhere: 50 → 50 (English digits, even if typed in Arabic)
+  function ad(v) { return String(v == null ? "" : v).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }); }
   function t(v) { return esc(ad(v)); }
-  function num(n) { return Number(n || 0).toLocaleString("ar-EG"); }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
 
   function productUrl(p, prefix) {
     return (prefix || "") + "p/" + encodeURIComponent(p.slug || W.slugify(p.name, p.id)) + "/";
@@ -79,7 +79,7 @@
       var p = byId[it.id];
       return p ? num(it.qty) + " " + ad(p.unit || "") + " " + ad(p.name) : "";
     }).filter(Boolean);
-    // Don't repeat what the title already says ("٢ كيلو رمان" twice)
+    // Don't repeat what the title already says ("2 كيلو رمان" twice)
     var partsText = parts.join(" + ");
     var titleN = ad(o.title).replace(/\s+/g, " ").trim();
     var showParts = parts.length && partsText.replace(/\s+/g, " ").trim() !== titleN;
@@ -88,7 +88,7 @@
     var media = src ? '<img src="' + esc(src) + '" alt="" loading="lazy">' : esc(o.emoji || "🎁");
     var ends = o.endsAt
       ? '<div class="offer__ends" data-ends="' + o.endsAt + '">العرض لحد ' +
-          new Date(o.endsAt).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" }) + "</div>"
+          new Date(o.endsAt).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" }) + "</div>"
       : "";
     return '<article class="offer reveal" data-delay="' + (i % 3) * 60 + '">' +
       '<div class="offer__media">' + media + (o.badge ? '<span class="offer__badge">' + t(o.badge) + "</span>" : "") + "</div>" +

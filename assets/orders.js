@@ -89,8 +89,8 @@
   function when(ms) {
     if (!ms) return "";
     var d = new Date(ms);
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }) +
-      " · " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }) +
+      " · " + d.toLocaleTimeString("ar-EG-u-nu-latn", { hour: "2-digit", minute: "2-digit" });
   }
 
   function renderStats() {
@@ -209,7 +209,7 @@
       '<div class="field"><label>حالة الطلب</label><div class="sbtns">' + steps + "</div></div>" +
 
       '<div class="field"><label for="ordTrack">ملاحظة للزبون (بتظهر في صفحة التتبّع)</label>' +
-        '<input id="ordTrack" type="text" value="' + esc(o.tracking) + '" placeholder="مثلاً: المندوب أحمد 010xxxxxxxx — هيوصل الساعة ٥">' +
+        '<input id="ordTrack" type="text" value="' + esc(o.tracking) + '" placeholder="مثلاً: المندوب أحمد 010xxxxxxxx — هيوصل الساعة 5">' +
         '<button type="button" class="abtn abtn--quiet" id="ordTrackSave" style="margin-top:8px;">حفظ الملاحظة</button></div>' +
 
       '<div class="ord__links">' +
@@ -217,7 +217,7 @@
           esc(customerWa(o)) + '">واتساب للعميل</a>' : "") +
         '<a class="abtn abtn--quiet" target="_blank" rel="noopener" href="../order.html?id=' + esc(o.id) + '">صفحة التتبّع</a>' +
         (o.address ? '<a class="abtn abtn--quiet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' +
-          encodeURIComponent(o.address + "، " + o.area + "، ٦ أكتوبر") + '">الخريطة</a>' : "") +
+          encodeURIComponent(o.address + "، " + o.area + "، 6 أكتوبر") + '">الخريطة</a>' : "") +
         '<button type="button" class="abtn abtn--danger" id="ordDel">حذف الطلب</button>' +
       "</div>";
 
@@ -552,8 +552,8 @@
     $("rStats").innerHTML =
       "<div><b>" + money(revenue) + "</b><small>كل المبيعات</small></div>" +
       "<div><b>" + money(profit) + "</b><small>الربح</small></div>" +
-      "<div><b>" + money(monthRevenue) + "</b><small>مبيعات آخر ٣٠ يوم</small></div>" +
-      "<div><b>" + money(monthProfit) + "</b><small>ربح آخر ٣٠ يوم</small></div>" +
+      "<div><b>" + money(monthRevenue) + "</b><small>مبيعات آخر 30 يوم</small></div>" +
+      "<div><b>" + money(monthProfit) + "</b><small>ربح آخر 30 يوم</small></div>" +
       "<div><b>" + money(avg) + "</b><small>متوسط الطلب</small></div>" +
       "<div><b>" + counted.length + "</b><small>طلب</small></div>";
 

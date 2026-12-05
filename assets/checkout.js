@@ -87,7 +87,7 @@
     e.preventDefault();
     var items = cartItems();
     if (!items.length) return;
-    if (items.length > 8) { setMsg("أقصى حد ٨ أصناف مختلفة في الطلب الواحد.", "err"); return; }
+    if (items.length > 8) { setMsg("أقصى حد 8 أصناف مختلفة في الطلب الواحد.", "err"); return; }
 
     var name = $("cName").value.trim();
     if (name.length < 2) { setMsg("اكتب الاسم.", "err"); $("cName").focus(); return; }

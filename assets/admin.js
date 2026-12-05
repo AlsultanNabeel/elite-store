@@ -504,7 +504,7 @@
     $("tipRows").innerHTML = tips.map(tipRow).join("");
     var faq = Array.isArray(settings.faq) ? settings.faq : [
       { q: "الخبز فيه سكر أو مواد حافظة؟", a: "لأ، خبز حبة كاملة طبيعي من غير مواد حافظة." },
-      { q: "بتوصلوا فين؟", a: "بنوصل لكل مناطق ٦ أكتوبر، والتوصيل ٣٠ جنيه." }
+      { q: "بتوصلوا فين؟", a: "بنوصل لكل مناطق 6 أكتوبر، والتوصيل 30 جنيه." }
     ];
     $("faqRows").innerHTML = faq.map(faqRow).join("");
 

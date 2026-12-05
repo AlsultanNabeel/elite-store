@@ -170,7 +170,7 @@ function foot(prefix) {
       </ul></div>
       <div><h4>تواصل</h4><ul><li><a data-wa href="https://wa.me/${STORE.whatsapp}" target="_blank" rel="noopener">واتساب</a></li></ul></div>
     </div>
-    <div class="foot__bottom"><span>© <span data-year></span> <span data-store-name>${esc(STORE.storeName)}</span></span><span>٦ أكتوبر، مصر</span></div>
+    <div class="foot__bottom"><span>© <span data-year></span> <span data-store-name>${esc(STORE.storeName)}</span></span><span>6 أكتوبر، مصر</span></div>
   </div>
 </footer>
 <a class="wa-float" data-wa href="https://wa.me/${STORE.whatsapp}" target="_blank" rel="noopener" aria-label="واتساب">${WA_SVG}</a>`;
@@ -190,7 +190,7 @@ function detail(p, images, prefix) {
     p.category ? `<div><dt>القسم</dt><dd>${esc(p.category)}</dd></div>` : "",
     `<div><dt>التوفّر</dt><dd>${p.stock === "out" ? "خلصت الكمية" : "متوفّر"}</dd></div>`,
     p.minQty > 1 ? `<div><dt>أقل طلب</dt><dd>${num(p.minQty)} ${t(p.unit)}</dd></div>` : "",
-    `<div><dt>التوصيل</dt><dd>${esc(STORE.areas.join("، "))} — ٦ أكتوبر</dd></div>`,
+    `<div><dt>التوصيل</dt><dd>${esc(STORE.areas.join("، "))} — 6 أكتوبر</dd></div>`,
     `<div><dt>الدفع</dt><dd>كاش عند الاستلام أو فودافون كاش</dd></div>`
   ].join("");
 
@@ -221,7 +221,7 @@ function productPage(p, all) {
   const prefix = "../../";
   const url = `${SITE.url}/p/${encodeURIComponent(p.slug)}/`;
   const image = p.images[0] ? `${SITE.url}/${p.images[0]}` : `${SITE.url}/assets/og-cover.jpg`;
-  const desc = (p.desc || `${p.name} من ${STORE.storeName} — ${money(p.price)}${p.unit ? " / " + p.unit : ""}. توصيل في ٦ أكتوبر والدفع عند الاستلام.`)
+  const desc = (p.desc || `${p.name} من ${STORE.storeName} — ${money(p.price)}${p.unit ? " / " + p.unit : ""}. توصيل في 6 أكتوبر والدفع عند الاستلام.`)
     .replace(/\s+/g, " ").slice(0, 170);
 
   const related = all.filter((o) => o.id !== p.id).slice(0, 4);
@@ -397,7 +397,7 @@ async function main() {
           url: `${SITE.url}/`, description: SITE.about, image: `${SITE.url}/assets/logo.png`,
           telephone: `+${STORE.whatsapp}`, priceRange: "EGP",
           address: { "@type": "PostalAddress", addressLocality: SITE.city, addressCountry: "EG" },
-          areaServed: STORE.areas.map((a) => ({ "@type": "Place", name: `${a}، ٦ أكتوبر` }))
+          areaServed: STORE.areas.map((a) => ({ "@type": "Place", name: `${a}، 6 أكتوبر` }))
         },
         { "@type": "WebSite", "@id": `${SITE.url}/#site`, url: `${SITE.url}/`, name: NAME, inLanguage: "ar", publisher: { "@id": `${SITE.url}/#org` } }
       ]

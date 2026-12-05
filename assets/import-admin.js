@@ -1,5 +1,5 @@
 /* Admin: add / update products (and offers) from a JSON file.
-   Offers: { "offers": [ { "title": "٢ كيلو جوافة", "price": 45, "items": [ { "product": "جوافة", "qty": 2 } ] } ] }
+   Offers: { "offers": [ { "title": "2 كيلو جوافة", "price": 45, "items": [ { "product": "جوافة", "qty": 2 } ] } ] }
    matched by title; items refer to products by name (can be new products in the same file).
    File format: { "products": [ { "name": "...", "price": 150, ... } ] } or a bare array.
    Products are matched by name. Only the fields present in the file change. */

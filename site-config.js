@@ -12,14 +12,14 @@ window.SITE = {
   latin: "Elite Food",
   brand: "Elite Food",       // shown instead of a photo when a product has none
   emoji: "🫒",               // first line of WhatsApp messages
-  tagline: "خبز حبة كاملة صحي، وأفوكادو وفواكه مختارة — توصيل لحد بابك في ٦ أكتوبر.",
+  tagline: "خبز حبة كاملة صحي، وأفوكادو وفواكه مختارة — توصيل لحد بابك في 6 أكتوبر.",
 
   // Google / WhatsApp preview texts. The store name is prefixed at build time.
-  headline: "خبز صحي وفواكه طازة — توصيل في ٦ أكتوبر",
+  headline: "خبز صحي وفواكه طازة — توصيل في 6 أكتوبر",
   ogHeadline: "خبز حبة كاملة وأفوكادو وفواكه طازة",
-  description: "خبز حبة كاملة صحي، أفوكادو بجودة عالية وسعر منافس، تفاح وجوافة ورمان. توصيل لكل مناطق ٦ أكتوبر بـ ٣٠ جنيه. الدفع عند الاستلام أو فودافون كاش.",
-  ogDescription: "خبز حبة كاملة صحي وفواكه طازة، توصيل في ٦ أكتوبر والدفع عند الاستلام.",
-  about: "خبز صحي وفواكه طازة في ٦ أكتوبر",
+  description: "خبز حبة كاملة صحي، أفوكادو بجودة عالية وسعر منافس، تفاح وجوافة ورمان. توصيل لكل مناطق 6 أكتوبر بـ 30 جنيه. الدفع عند الاستلام أو فودافون كاش.",
+  ogDescription: "خبز حبة كاملة صحي وفواكه طازة، توصيل في 6 أكتوبر والدفع عند الاستلام.",
+  about: "خبز صحي وفواكه طازة في 6 أكتوبر",
   city: "6th of October City",
 
   // Links
@@ -46,7 +46,7 @@ window.SITE = {
 };
 
 // Fallback delivery areas (real list + fees come from Settings → Delivery)
-window.AREAS_FALLBACK = "كل مناطق ٦ أكتوبر=30";
+window.AREAS_FALLBACK = "كل مناطق 6 أكتوبر=30";
 
 window.orderNumber = function (id) {
   return (window.SITE.orderPrefix || "EF") + "-" + String(id || "").slice(-6).toUpperCase();
@@ -68,7 +68,7 @@ window.slugify = function (name, id) {
 
 // "3 كيلو", "5 رغيف" — unit text comes from the product
 window.qtyLabel = function (qty, unit) {
-  return Number(qty || 0).toLocaleString("ar-EG") + (unit ? " " + unit : "");
+  return Number(qty || 0).toLocaleString("en-US") + (unit ? " " + unit : "");
 };
 
 // Parse "name=fee" lines into { name: fee }

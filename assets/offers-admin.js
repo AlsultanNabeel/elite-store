@@ -60,7 +60,7 @@
   }
 
   function when(t) {
-    return new Date(t).toLocaleString("ar-EG", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    return new Date(t).toLocaleString("ar-EG-u-nu-latn", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   }
 
   function renderList() {

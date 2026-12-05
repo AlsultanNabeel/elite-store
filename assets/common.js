@@ -7,8 +7,10 @@
 
   /* ---------- helpers ---------- */
 
+  // Every escaped text also gets English digits (٢ → 2), so the whole site uses one style
   window.esc = function (v) {
     return String(v == null ? "" : v)
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
@@ -17,7 +19,7 @@
     if (v == null || v === "") return "";
     var n = typeof v === "number" ? v : Number(String(v).replace(/[^\d.]/g, ""));
     if (!isFinite(n)) return String(v);
-    return n.toLocaleString("ar-EG") + " جنيه";
+    return n.toLocaleString("en-US") + " جنيه";
   };
 
   window.priceNumber = function (v) {
