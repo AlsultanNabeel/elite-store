@@ -57,7 +57,9 @@
     return list.map(function (row) {
       var name = str(row && row.name);
       if (!name) return { kind: "bad", name: "(من غير اسم)", why: "كل منتج لازم يكون له اسم" };
-      var old = byName[name];
+      // "was": the product's old name — renames it instead of adding a new one
+      var old = byName[name] || (row.was ? byName[str(row.was)] : null);
+      var renamed = !byName[name] && old;
       var patch = {}, changes = [];
       Object.keys(FIELDS).forEach(function (k) {
         if (!(k in row)) return;
@@ -71,6 +73,7 @@
         ? row.images.filter(function (d) { return /^data:image\/(jpeg|jpg|png|webp);base64,/.test(String(d)); }).slice(0, 5)
         : null;
       if (imgs && imgs.length) changes.push("الصور: " + imgs.length);
+      if (renamed) { patch.name = name; changes.unshift("الاسم: " + old.name + " ← " + name); }
       if (!old) {
         if (!patch.price) return { kind: "bad", name: name, why: "منتج جديد من غير سعر" };
         if (!patch.unit) patch.unit = "كيلو";
