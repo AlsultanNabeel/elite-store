@@ -25,16 +25,18 @@
     order: int,
     qty: function (v) { if (v === null || v === "") return null; var n = int(v); return n >= 0 ? n : undefined; },
     published: function (v) { return v !== false; },
-    out: function (v) { return v === true; }
+    out: function (v) { return v === true; },
+    cost: function (v) { if (v === null || v === "") return null; var n = int(v); return n >= 0 ? n : undefined; }
   };
   var LABEL = {
     price: "السعر", unit: "الوحدة", minQty: "أقل كمية", compareAt: "السعر قبل الخصم", note: "السطر الصغير",
-    emoji: "الرمز", category: "القسم", desc: "الوصف", order: "الترتيب", qty: "الكمية", published: "الظهور", out: "خلصت الكمية"
+    emoji: "الرمز", category: "القسم", desc: "الوصف", order: "الترتيب", qty: "الكمية", published: "الظهور", out: "خلصت الكمية", cost: "سعر الشرا"
   };
 
   function current(p, k) {
     if (k === "out") return p.stock === "out";
     if (k === "compareAt") return p.compareAt || null;
+    if (k === "cost") { var c = A.costs()[p.id]; return typeof c === "number" ? c : null; }
     return p[k];
   }
 
@@ -42,7 +44,7 @@
     if (k === "published") return v ? "ظاهر" : "مخفي";
     if (k === "out") return v ? "آه" : "لأ";
     if (v === null || v === "" || v === undefined) return "—";
-    if (k === "price" || k === "compareAt") return formatPrice(v);
+    if (k === "price" || k === "compareAt" || k === "cost") return formatPrice(v);
     return String(v).length > 40 ? String(v).slice(0, 40) + "…" : String(v);
   }
 
@@ -127,22 +129,33 @@
     var TS = firebase.firestore.FieldValue.serverTimestamp();
     try {
       var batch = A.db.batch();
+      var costPatch = {}, anyCost = false;
       todo.forEach(function (r) {
         var d = Object.assign({}, r.patch);
+        var cost = "cost" in d ? d.cost : undefined;
+        delete d.cost;
+        var id = r.id;
         if ("out" in d) { d.stock = d.out ? "out" : "in"; delete d.out; }
         if (d.qty === 0) d.stock = "out";
         d.updatedAt = TS;
         if (r.kind === "new") {
           var ref = COL.doc();
+          id = ref.id;
           batch.set(ref, Object.assign({
             name: r.name, minQty: 1, compareAt: null, note: "", emoji: "", category: "", desc: "",
             qty: null, stock: "in", published: true, thumb: "", imageCount: 0, order: 0,
             slug: window.slugify(r.name, ref.id), createdAt: TS
           }, d));
-        } else {
+        } else if (Object.keys(d).length > 1) {
           batch.update(COL.doc(r.id), d);
         }
+        if (cost !== undefined) {
+          costPatch[id] = cost === null ? firebase.firestore.FieldValue.delete() : cost;
+          anyCost = true;
+        }
       });
+      // Purchase prices go to the admin-only doc, never onto the public product
+      if (anyCost) batch.set(A.costsRef, costPatch, { merge: true });
       await batch.commit();
       setMsg("اتطبّق ✓ (" + todo.length + " منتج)", "ok");
       plan = [];

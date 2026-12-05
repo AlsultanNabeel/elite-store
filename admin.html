@@ -108,6 +108,7 @@
       <div class="card-box"><h3>أكتر الأصناف مبيعًا</h3><div id="rTop"></div></div>
       <div class="card-box"><h3>المبيعات حسب مصدر الطلب</h3><div id="rSrc"></div></div>
       <div class="card-box"><h3>المبيعات حسب المنطقة</h3><div id="rGov"></div></div>
+      <p class="rnote" id="rCostNote" hidden></p>
       <p class="rnote">التقارير محسوبة من الطلبات المؤكدة واللي في الطريق واللي اتسلّمت — الجديدة والملغية مش محسوبة.</p>
     </section>
   </div>
@@ -147,6 +148,15 @@
         <input id="fUnit" type="text" list="unitList" placeholder="كيلو" required>
         <datalist id="unitList"><option value="كيلو"><option value="رغيف"><option value="حبة"><option value="علبة"><option value="كيس"></datalist>
       </div>
+    </div>
+
+    <div class="field field--row">
+      <div>
+        <label for="fCost">سعر الشرا (جنيه)</label>
+        <input id="fCost" type="number" min="0" step="1" placeholder="اختياري">
+        <small id="fProfit">ما بيظهر للزباين أبدًا.</small>
+      </div>
+      <div></div>
     </div>
 
     <div class="field field--row">

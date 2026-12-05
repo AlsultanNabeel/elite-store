@@ -232,6 +232,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Purchase prices and per-order cost — admin only, never visible to customers
+    match /elite_private/{docId} {
+      allow read, write: if isAdmin();
+    }
+
     match /elite_orders/{orderId} {
       allow get: if true;
       allow list, update, delete: if isAdmin();

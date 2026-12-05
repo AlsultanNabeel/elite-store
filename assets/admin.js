@@ -15,6 +15,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var products = [];
+  var costs = {};      // productId → purchase price (admin-only doc)
   var editingId = null;
   var shots = [];
 
@@ -22,7 +23,7 @@
 
   auth.onAuthStateChanged(function (user) {
     document.body.classList.toggle("authed", !!user);
-    if (user) { listen(); listenSettings(); }
+    if (user) { listen(); listenSettings(); listenCosts(); }
   });
 
   $("loginForm").addEventListener("submit", function (e) {
@@ -80,7 +81,23 @@
     };
   }
 
-  window.ADMIN = { db: db, compress: compress, readFile: readFile, setMsgOf: setMsgOf, products: function () { return products; } };
+  var COSTS_REF = db.collection(SITE.col.private).doc("costs");
+  window.ADMIN = {
+    db: db, compress: compress, readFile: readFile, setMsgOf: setMsgOf, costsRef: COSTS_REF,
+    products: function () { return products; },
+    costs: function () { return costs; }
+  };
+
+  var costsOn = false;
+  function listenCosts() {
+    if (costsOn) return;
+    costsOn = true;
+    COSTS_REF.onSnapshot(function (doc) {
+      costs = (doc.exists && doc.data()) || {};
+      renderList();
+      document.dispatchEvent(new CustomEvent("admin:costs"));
+    }, function () {});
+  }
 
   /* ================================ products ================================ */
 
@@ -178,6 +195,10 @@
       if (p.category) badges += ' <span class="badge">' + esc(p.category) + "</span>";
       if (p.minQty > 1) badges += ' <span class="badge">أقل ' + p.minQty + "</span>";
       if (typeof p.qty === "number") badges += ' <span class="badge">متبقي ' + p.qty + "</span>";
+      if (typeof costs[p.id] === "number") {
+        var gain = p.price - costs[p.id];
+        badges += ' <span class="badge ' + (gain > 0 ? "badge--live" : "badge--out") + '">شرا ' + costs[p.id] + " · ربح " + gain + "</span>";
+      }
       var thumb = p.thumb ? '<img class="row__thumb" src="' + esc(p.thumb) + '" alt="">'
         : '<div class="row__thumb">' + esc(p.emoji || "—") + "</div>";
       return '<div class="row">' + thumb +
@@ -272,6 +293,8 @@
     $("fCategory").value = p ? p.category : "";
     $("fOrder").value = p && p.order !== 9999 ? p.order : "";
     $("fQty").value = p && typeof p.qty === "number" ? p.qty : "";
+    $("fCost").value = p && typeof costs[p.id] === "number" ? costs[p.id] : "";
+    profitHint();
     $("fDesc").value = p ? p.desc : "";
     $("fPublished").checked = p ? p.published : true;
     $("fOut").checked = p ? p.stock === "out" : false;
@@ -289,6 +312,14 @@
   }
 
   function closeSheet() { $("sheet").classList.remove("open"); shots = []; editingId = null; }
+
+  function profitHint() {
+    var c = Number($("fCost").value), pr = Number($("fPrice").value);
+    $("fProfit").textContent = c > 0 && pr > 0
+      ? "ربحك " + formatPrice(pr - c) + " في كل " + ($("fUnit").value || "وحدة") + " (" + Math.round((pr - c) / c * 100) + "٪) — ما بيظهر للزباين."
+      : "ما بيظهر للزباين أبدًا.";
+  }
+  ["fCost", "fPrice", "fUnit"].forEach(function (id) { $(id).addEventListener("input", profitHint); });
 
   $("addBtn").addEventListener("click", function () { openSheet(null); });
   $("cancelBtn").addEventListener("click", closeSheet);
@@ -357,6 +388,10 @@
         await ref.set(data);
       }
       await replaceAssets(id);
+      var costRaw = $("fCost").value.trim();
+      var costPatch = {};
+      costPatch[id] = costRaw === "" ? firebase.firestore.FieldValue.delete() : Math.max(0, Math.round(Number(costRaw)) || 0);
+      if (costRaw !== "" || typeof costs[id] === "number") await COSTS_REF.set(costPatch, { merge: true });
       setMsg("اتحفظ ✓", "ok");
       setTimeout(closeSheet, 500);
     } catch (err) {

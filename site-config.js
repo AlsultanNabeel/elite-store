@@ -40,7 +40,8 @@ window.SITE = {
     products: "elite_products",
     offers: "elite_offers",
     settings: "elite_settings",
-    orders: "elite_orders"
+    orders: "elite_orders",
+    private: "elite_private"   // admin-only: purchase prices, order costs
   }
 };
 

@@ -198,6 +198,12 @@
       '<div class="ord__items">' + lines +
         '<div class="ord__line"><span>التوصيل</span><b>' + (o.shipping > 0 ? money(o.shipping) : "مجاني") + "</b></div>" +
         '<div class="ord__line ord__line--total"><span>الإجمالي</span><b>' + money(o.total) + "</b></div>" +
+        (function () {
+          var c = orderCost(o);
+          if (!c.cost && !c.complete) return "";
+          return '<div class="ord__line"><span>الربح' + (c.estimated ? " (تقريبي)" : "") + (c.complete ? "" : " — ناقص سعر شرا") +
+            "</span><b>" + money(o.subtotal - c.cost) + "</b></div>";
+        })() +
       "</div>" +
 
       '<div class="field"><label>حالة الطلب</label><div class="sbtns">' + steps + "</div></div>" +
@@ -264,6 +270,46 @@
     }
   });
 
+  /* ============================== cost & profit ==============================
+     Purchase prices live in an admin-only doc. When an order is confirmed, its
+     cost is frozen in elite_private/order_<id>, so tomorrow's new avocado price
+     doesn't change yesterday's profit. */
+
+  var PRIVATE = db.collection(SITE.col.private);
+  var frozen = {};   // orderId → { cost, complete }
+
+  function costOfItems(items) {
+    var costs = (window.ADMIN && window.ADMIN.costs()) || {};
+    var total = 0, complete = true;
+    (items || []).forEach(function (i) {
+      var n = Number(i.qty) || 0;
+      var parts = i.type === "o" ? ((offerById(i.id) || {}).items || []) : [{ id: i.id, qty: 1 }];
+      if (!parts.length || !i.id) { complete = false; return; }
+      parts.forEach(function (p) {
+        var c = costs[p.id];
+        if (typeof c === "number") total += c * (Number(p.qty) || 0) * n;
+        else complete = false;
+      });
+    });
+    return { cost: total, complete: complete };
+  }
+
+  function orderCost(o) {
+    return frozen[o.id] || Object.assign(costOfItems(o.items), { estimated: true });
+  }
+
+  firebase.auth().onAuthStateChanged(function (user) {
+    if (!user) return;
+    PRIVATE.onSnapshot(function (snap) {
+      frozen = {};
+      snap.docs.forEach(function (d) {
+        if (d.id.indexOf("order_") === 0) frozen[d.id.slice(6)] = d.data();
+      });
+      renderReports();
+    }, function () {});
+  });
+  document.addEventListener("admin:costs", function () { renderReports(); });
+
   /* ============================== stock ==============================
      Stock goes down once, when an order is confirmed (stockApplied). The amount
      actually taken is saved on the order (stockDelta) and exactly that is put
@@ -326,6 +372,8 @@
           patch.stockApplied = true;
           patch.stockDelta = r.applied;
           warn = r.missing;
+          var c = costOfItems(o.items);
+          tx.set(PRIVATE.doc("order_" + o.id), { cost: c.cost, complete: c.complete, at: firebase.firestore.FieldValue.serverTimestamp() });
         } else if (!shouldApply && o.stockApplied) {
           await moveStock(tx, o.stockDelta || wantedFrom(o.items), 1);
           patch.stockApplied = false;
@@ -466,6 +514,8 @@
         missing = await db.runTransaction(async function (tx) {
           var r = await moveStock(tx, wantedFrom(order.items), -1);
           tx.update(COL.doc(ref.id), { stockApplied: true, stockDelta: r.applied });
+          var c = costOfItems(order.items);
+          tx.set(PRIVATE.doc("order_" + ref.id), { cost: c.cost, complete: c.complete, at: firebase.firestore.FieldValue.serverTimestamp() });
           return r.missing;
         });
       }
@@ -489,22 +539,45 @@
     var monthRevenue = counted.filter(function (o) { return o.createdAt > since; }).reduce(function (t, o) { return t + o.total; }, 0);
     var avg = counted.length ? Math.round(revenue / counted.length) : 0;
 
+    // Profit = goods sold − their purchase cost (delivery fees left out)
+    var profit = 0, monthProfit = 0, partial = 0;
+    counted.forEach(function (o) {
+      var c = orderCost(o);
+      if (!c.complete) partial++;
+      var g = o.subtotal - c.cost;
+      profit += g;
+      if (o.createdAt > since) monthProfit += g;
+    });
+
     $("rStats").innerHTML =
       "<div><b>" + money(revenue) + "</b><small>كل المبيعات</small></div>" +
-      "<div><b>" + money(monthRevenue) + "</b><small>آخر ٣٠ يوم</small></div>" +
+      "<div><b>" + money(profit) + "</b><small>الربح</small></div>" +
+      "<div><b>" + money(monthRevenue) + "</b><small>مبيعات آخر ٣٠ يوم</small></div>" +
+      "<div><b>" + money(monthProfit) + "</b><small>ربح آخر ٣٠ يوم</small></div>" +
       "<div><b>" + money(avg) + "</b><small>متوسط الطلب</small></div>" +
       "<div><b>" + counted.length + "</b><small>طلب</small></div>";
+
+    var note = $("rCostNote");
+    note.hidden = !partial;
+    note.textContent = partial
+      ? "⚠️ " + partial + " طلب فيه أصناف من غير سعر شرا — ربحهم محسوب كأن الشرا صفر. حط سعر الشرا للمنتج من «تعديل»."
+      : "";
 
     var byProduct = {};
     counted.forEach(function (o) {
       o.items.forEach(function (i) {
         var k = i.name || "—";
-        if (!byProduct[k]) byProduct[k] = { qty: 0, total: 0, unit: i.unit || "" };
+        if (!byProduct[k]) byProduct[k] = { qty: 0, total: 0, profit: 0, known: true, unit: i.unit || "" };
         byProduct[k].qty += i.qty || 0;
         byProduct[k].total += (i.price || 0) * (i.qty || 0);
+        var lc = costOfItems([i]);
+        byProduct[k].profit += (i.price || 0) * (i.qty || 0) - lc.cost;
+        if (!lc.complete) byProduct[k].known = false;
       });
     });
-    $("rTop").innerHTML = bars(byProduct, "total", function (v) { return qtyLabel(v.qty, v.unit) + " · " + money(v.total); })
+    $("rTop").innerHTML = bars(byProduct, "total", function (v) {
+      return qtyLabel(v.qty, v.unit) + " · " + money(v.total) + (v.known ? " · ربح " + money(v.profit) : "");
+    })
       || '<div class="empty">لسه مفيش مبيعات.</div>';
 
     function group(key) {
