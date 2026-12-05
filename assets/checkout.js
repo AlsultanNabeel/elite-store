@@ -147,7 +147,12 @@
         lines.push("التوصيل: " + (ship > 0 ? formatPrice(ship) : "مجاني"));
         lines.push("الإجمالي: " + formatPrice(sub + ship));
         lines.push("الدفع: " + ({ cod: "كاش عند الاستلام", vodafone: "محفظة إلكترونية", instapay: "إنستا باي" }[payment] || payment));
-        lines.push("", "الاسم: " + name, "المنطقة: " + area);
+        lines.push("", "الاسم: " + name);
+        lines.push("الموبايل: " + phone + (order.phone2 ? " / " + order.phone2 : ""));
+        lines.push("المنطقة: " + area);
+        lines.push("العنوان: " + address);
+        if (order.notes) lines.push("ملاحظات: " + order.notes);
+        lines.push("", "متابعة الطلب: " + location.href.replace(/checkout\.html.*$/, "") + "order.html?id=" + ref.id);
         if (payment !== "cod") lines.push("", "📸 هبعتلكم سكرين شوت التحويل هنا.");
 
         cartClear();
