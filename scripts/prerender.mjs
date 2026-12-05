@@ -34,7 +34,7 @@ let STORE = {
   storeName: SITE.name,
   storeLatin: SITE.latin,
   tagline: SITE.tagline,
-  deliveryText: "بنوصل في نفس اليوم للطلبات قبل الساعة ٢ الظهر، وبعدها بنوصل تاني يوم الصبح.",
+  deliveryText: "كل الطلبات بتوصل تاني يوم. اطلب النهارده وتستلم بكرة طازة.",
   areas: W.parseAreas(W.AREAS_FALLBACK).map((a) => a.name)
 };
 

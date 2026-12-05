@@ -117,12 +117,30 @@
     });
   }
 
+  // Site texts the file may change (no numbers, no payment/WhatsApp — those stay in Settings)
+  var SET_KEYS = { deliveryText: "مواعيد التوصيل", heroKicker: "السطر فوق العنوان", heroTitle: "العنوان الكبير",
+    heroTagline: "الجملة تحت العنوان", offersTitle: "عنوان العروض", offersText: "جملة العروض",
+    catalogTitle: "عنوان المنتجات", catalogText: "جملة المنتجات", aboutTitle: "عنوان «عن إيليت»", aboutText: "نص «عن إيليت»", footText: "جملة الفوتر" };
+  var fileSettings = null;
+  function buildSettings() {
+    if (!fileSettings) return null;
+    var cur = (window.ADMIN && window.ADMIN.settings) || {};
+    var out = {}, any = false;
+    Object.keys(SET_KEYS).forEach(function (k) {
+      if (typeof fileSettings[k] === "string" && fileSettings[k].trim() && fileSettings[k].trim() !== cur[k]) { out[k] = fileSettings[k].trim(); any = true; }
+    });
+    return any ? out : null;
+  }
+
   function render() {
     var n = { new: 0, upd: 0, same: 0, bad: 0 };
-    plan.concat(offerPlan).forEach(function (r) { n[r.kind]++; });
+    var sp = buildSettings();
+    var rows = plan.concat(offerPlan);
+    if (sp) rows = rows.concat([{ kind: "upd", name: "إعدادات الموقع", changes: Object.keys(sp).map(function (k) { return SET_KEYS[k] + ": " + sp[k]; }) }]);
+    rows.forEach(function (r) { n[r.kind]++; });
     var KIND = { new: ["جديد", "imp__new"], upd: ["تعديل", "imp__upd"], same: ["زي ما هو", "imp__same"], bad: ["مش صالح", "imp__bad"] };
     $("impPreview").innerHTML =
-      '<div class="imp__list">' + plan.concat(offerPlan).map(function (r) {
+      '<div class="imp__list">' + rows.map(function (r) {
         return '<div class="imp__row"><b class="' + KIND[r.kind][1] + '">' + KIND[r.kind][0] + "</b><span>" + esc(r.name) +
           (r.changes && r.changes.length ? "<br><small>" + esc(r.changes.join(" · ")) + "</small>" : "") +
           (r.why ? "<br><small>" + esc(r.why) + "</small>" : "") + "</span></div>";
@@ -136,7 +154,7 @@
     $("impWho").textContent = "الحساب المفتوح: " + (u && u.email ? u.email : "—");
     $("impPreview").innerHTML = "";
     $("impApply").disabled = true;
-    plan = []; offerPlan = [];
+    plan = []; offerPlan = []; fileSettings = null;
     setMsg("");
     $("impSheet").classList.add("open");
   }
@@ -154,12 +172,13 @@
     f.text().then(function (txt) {
       var data = JSON.parse(txt);
       var list = Array.isArray(data) ? data : ((data && data.products) || []);
-      if (!list.length && !(data && Array.isArray(data.offers) && data.offers.length)) throw new Error("الملف ما فيه منتجات ولا عروض");
+      if (!list.length && !(data && Array.isArray(data.offers) && data.offers.length) && !(data && data.settings)) throw new Error("الملف ما فيه منتجات ولا عروض");
       plan = build(list);
       offerPlan = buildOffers(Array.isArray(data) ? [] : data.offers, plan);
+      fileSettings = !Array.isArray(data) && data.settings && typeof data.settings === "object" ? data.settings : null;
       render();
     }).catch(function (err) {
-      plan = []; offerPlan = [];
+      plan = []; offerPlan = []; fileSettings = null;
       $("impPreview").innerHTML = "";
       $("impApply").disabled = true;
       setMsg("الملف مش مظبوط: " + err.message, "err");
@@ -169,7 +188,8 @@
   $("impApply").addEventListener("click", async function () {
     var todo = plan.filter(function (r) { return r.kind === "new" || r.kind === "upd"; });
     var offTodo = offerPlan.filter(function (r) { return r.kind === "new" || r.kind === "upd"; });
-    if (!todo.length && !offTodo.length) return;
+    var setPatch = buildSettings();
+    if (!todo.length && !offTodo.length && !setPatch) return;
     $("impApply").disabled = true;
     setMsg("جاري التطبيق…", "busy");
     var TS = firebase.firestore.FieldValue.serverTimestamp();
@@ -236,8 +256,9 @@
         });
         await ob.commit();
       }
-      setMsg("اتطبّق ✓ (" + todo.length + " منتج، " + offTodo.length + " عرض)", "ok");
-      plan = []; offerPlan = [];
+      if (setPatch) await A.db.collection(SITE.col.settings).doc("store").set(setPatch, { merge: true });
+      setMsg("اتطبّق ✓ (" + todo.length + " منتج، " + offTodo.length + " عرض" + (setPatch ? "، والإعدادات" : "") + ")", "ok");
+      plan = []; offerPlan = []; fileSettings = null;
       setTimeout(close, 900);
     } catch (err) {
       setMsg("خطأ: " + err.message, "err");
