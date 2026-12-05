@@ -1,4 +1,6 @@
-/* Admin: add / update products from a JSON file.
+/* Admin: add / update products (and offers) from a JSON file.
+   Offers: { "offers": [ { "title": "٢ كيلو جوافة", "price": 45, "items": [ { "product": "جوافة", "qty": 2 } ] } ] }
+   matched by title; items refer to products by name (can be new products in the same file).
    File format: { "products": [ { "name": "...", "price": 150, ... } ] } or a bare array.
    Products are matched by name. Only the fields present in the file change. */
 (function () {
@@ -9,6 +11,7 @@
   var COL = A.db.collection(SITE.col.products);
   var setMsg = A.setMsgOf("impMsg");
   var plan = [];
+  var offerPlan = [];
 
   // file key → product field, with a cleaner for each
   var int = function (v) { var n = Math.round(Number(v)); return isFinite(n) ? n : undefined; };
@@ -77,12 +80,49 @@
     });
   }
 
+  function buildOffers(list, productRows) {
+    var offers = (window.ADMIN && window.ADMIN.offers) || [];
+    var byTitle = {};
+    offers.forEach(function (o) { byTitle[o.title.trim()] = o; });
+    var known = {};
+    A.products().forEach(function (p) { known[p.name.trim()] = { id: p.id, price: p.price }; });
+    productRows.forEach(function (r) {
+      if (r.kind === "new") known[r.name] = { row: r, price: r.patch.price };
+      else if (r.kind !== "bad" && r.patch.price) known[r.name].price = r.patch.price;
+    });
+    return (list || []).map(function (o) {
+      var title = str(o && o.title);
+      var price = int(o && o.price);
+      if (!title || !(price > 0)) return { kind: "bad", name: title || "(عرض من غير اسم)", why: "العرض لازم يكون له اسم وسعر" };
+      var items = [], missing = [];
+      (Array.isArray(o.items) ? o.items : []).forEach(function (it) {
+        var k = known[str(it.product)];
+        var q = Math.max(1, int(it.qty) || 1);
+        if (k) items.push({ ref: k, qty: q }); else missing.push(str(it.product));
+      });
+      if (missing.length) return { kind: "bad", name: title, why: "منتج مش موجود: " + missing.join("، ") };
+      var worth = items.reduce(function (t, it) { return t + (it.ref.price || 0) * it.qty; }, 0);
+      var old = byTitle[title];
+      var d = {
+        title: title, price: price, compareAt: worth > price ? worth : null,
+        badge: str(o.badge), desc: str(o.desc), emoji: str(o.emoji),
+        published: o.published !== false,
+        maxQty: int(o.maxQty) > 0 ? int(o.maxQty) : null,
+        endsAt: o.endsAt ? Date.parse(o.endsAt) || null : null
+      };
+      var changes = ["السعر: " + formatPrice(price) + (worth > price ? " بدل " + formatPrice(worth) : "")];
+      var same = old && old.price === price && old.published === d.published &&
+        JSON.stringify(old.items.map(function (x) { return x.qty; })) === JSON.stringify(items.map(function (x) { return x.qty; }));
+      return { kind: !old ? "new" : (same ? "same" : "upd"), name: "عرض: " + title, id: old && old.id, data: d, items: items, changes: changes };
+    });
+  }
+
   function render() {
     var n = { new: 0, upd: 0, same: 0, bad: 0 };
-    plan.forEach(function (r) { n[r.kind]++; });
+    plan.concat(offerPlan).forEach(function (r) { n[r.kind]++; });
     var KIND = { new: ["جديد", "imp__new"], upd: ["تعديل", "imp__upd"], same: ["زي ما هو", "imp__same"], bad: ["مش صالح", "imp__bad"] };
     $("impPreview").innerHTML =
-      '<div class="imp__list">' + plan.map(function (r) {
+      '<div class="imp__list">' + plan.concat(offerPlan).map(function (r) {
         return '<div class="imp__row"><b class="' + KIND[r.kind][1] + '">' + KIND[r.kind][0] + "</b><span>" + esc(r.name) +
           (r.changes && r.changes.length ? "<br><small>" + esc(r.changes.join(" · ")) + "</small>" : "") +
           (r.why ? "<br><small>" + esc(r.why) + "</small>" : "") + "</span></div>";
@@ -96,7 +136,7 @@
     $("impWho").textContent = "الحساب المفتوح: " + (u && u.email ? u.email : "—");
     $("impPreview").innerHTML = "";
     $("impApply").disabled = true;
-    plan = [];
+    plan = []; offerPlan = [];
     setMsg("");
     $("impSheet").classList.add("open");
   }
@@ -113,12 +153,13 @@
     if (!f) return;
     f.text().then(function (txt) {
       var data = JSON.parse(txt);
-      var list = Array.isArray(data) ? data : (data && data.products);
-      if (!Array.isArray(list) || !list.length) throw new Error("الملف ما فيه منتجات");
+      var list = Array.isArray(data) ? data : ((data && data.products) || []);
+      if (!list.length && !(data && Array.isArray(data.offers) && data.offers.length)) throw new Error("الملف ما فيه منتجات ولا عروض");
       plan = build(list);
+      offerPlan = buildOffers(Array.isArray(data) ? [] : data.offers, plan);
       render();
     }).catch(function (err) {
-      plan = [];
+      plan = []; offerPlan = [];
       $("impPreview").innerHTML = "";
       $("impApply").disabled = true;
       setMsg("الملف مش مظبوط: " + err.message, "err");
@@ -127,7 +168,8 @@
 
   $("impApply").addEventListener("click", async function () {
     var todo = plan.filter(function (r) { return r.kind === "new" || r.kind === "upd"; });
-    if (!todo.length) return;
+    var offTodo = offerPlan.filter(function (r) { return r.kind === "new" || r.kind === "upd"; });
+    if (!todo.length && !offTodo.length) return;
     $("impApply").disabled = true;
     setMsg("جاري التطبيق…", "busy");
     var TS = firebase.firestore.FieldValue.serverTimestamp();
@@ -176,8 +218,22 @@
         }
         await ref.update({ thumb: cover, imageCount: r.images.length, updatedAt: TS });
       }
-      setMsg("اتطبّق ✓ (" + todo.length + " منتج)", "ok");
-      plan = [];
+      // Offers last: new products in this file now have ids
+      if (offTodo.length) {
+        var OFF = A.db.collection(SITE.col.offers);
+        var ob = A.db.batch();
+        offTodo.forEach(function (r) {
+          var d = Object.assign({}, r.data);
+          d.items = r.items.map(function (it) { return { id: it.ref.id || it.ref.row.newId, qty: it.qty }; });
+          d.endsAt = d.endsAt ? firebase.firestore.Timestamp.fromMillis(d.endsAt) : null;
+          d.updatedAt = TS;
+          if (r.id) ob.update(OFF.doc(r.id), d);
+          else ob.set(OFF.doc(), Object.assign({ thumb: "", startsAt: null, order: 0, createdAt: TS }, d));
+        });
+        await ob.commit();
+      }
+      setMsg("اتطبّق ✓ (" + todo.length + " منتج، " + offTodo.length + " عرض)", "ok");
+      plan = []; offerPlan = [];
       setTimeout(close, 900);
     } catch (err) {
       setMsg("خطأ: " + err.message, "err");
