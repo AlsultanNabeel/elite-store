@@ -6,7 +6,7 @@
   var areas = [];          // [{ name, fee }]
   var shipDefault = 0;
   var freeOver = 0;
-  var OTHER = "منطقة تانية قريبة";
+  var OTHER = "منطقة تانية في 6 أكتوبر";
 
   function shippingFor(area) {
     if (!area) return null;
