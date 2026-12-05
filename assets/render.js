@@ -121,16 +121,18 @@
     var feat = withImg.filter(function (p) { return p.featured; });
     return (feat.length ? feat : withImg).slice(0, 5);
   }
+  // Background collage behind the hero text: 9 tiles (phone shows 3×3 small, laptop 3×2 big), cycling through the picked products
   function heroHtml(products, prefix) {
     prefix = prefix || "";
     var list = heroPick(products);
-    if (list.length < 2) return "";
-    return list.map(function (p, i) {
+    if (!list.length) return "";
+    var out = "";
+    for (var i = 0; i < 9; i++) {
+      var p = list[i % list.length];
       var src = /^data:|^https?:/.test(p.cover) ? p.cover : prefix + p.cover;
-      return '<a class="hero__tile' + (i === 0 ? " hero__tile--big" : "") + '" href="' + productUrl(p, prefix) + '">' +
-        '<img src="' + esc(src) + '" alt="' + esc(ad(p.name)) + '"' + (i === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + ">" +
-        '<span class="hero__label">' + t(p.name) + "</span></a>";
-    }).join("");
+      out += '<div class="hero__tile"><img src="' + esc(src) + '" alt=""' + (i < 3 ? "" : ' loading="lazy"') + "></div>";
+    }
+    return out;
   }
 
   W.render = { heroHtml: heroHtml, esc: esc, ad: ad, t: t, money: money, num: num, productUrl: productUrl, buyBox: buyBox, cardHtml: cardHtml, offerHtml: offerHtml };
