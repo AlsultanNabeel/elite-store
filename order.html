@@ -99,7 +99,7 @@
             "<div><dt>المجموع</dt><dd>" + esc(formatPrice(o.subtotal || 0)) + "</dd></div>" +
             "<div><dt>التوصيل</dt><dd>" + (o.shipping > 0 ? esc(formatPrice(o.shipping)) : "مجاني") + "</dd></div>" +
             '<div class="co__grand"><dt>الإجمالي</dt><dd>' + esc(formatPrice(o.total || 0)) + "</dd></div>" +
-            "<div><dt>الدفع</dt><dd>" + (o.payment === "vodafone" ? "فودافون كاش" : "كاش عند الاستلام") + "</dd></div>" +
+            "<div><dt>الدفع</dt><dd>" + ({ vodafone: "محفظة إلكترونية", instapay: "إنستا باي" }[o.payment] || "كاش عند الاستلام") + "</dd></div>" +
           "</dl>" +
           '<a class="btn btn--wa btn--block" data-wa data-wa-text="' +
             esc("السلام عليكم، بخصوص الطلب رقم " + orderNumber(id)) + '" href="#" target="_blank" rel="noopener">استفسار على واتساب</a>' +

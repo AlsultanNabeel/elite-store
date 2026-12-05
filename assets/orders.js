@@ -28,7 +28,7 @@
     direct:    "وش لوش",
     other:     "مصدر تاني"
   };
-  var PAY = { cod: "كاش عند الاستلام", vodafone: "فودافون كاش" };
+  var PAY = { cod: "كاش عند الاستلام", vodafone: "محفظة إلكترونية", instapay: "إنستا باي" };
 
   /* ================================ القراءة ================================ */
 
@@ -139,7 +139,7 @@
             '<span class="badge">' + count + " صنف</span> " +
             '<span class="badge badge--src">' + esc(SOURCES[o.source]) + "</span> " +
             (o.area ? '<span class="badge">' + esc(o.area) + "</span>" : "") +
-            (o.payment === "vodafone" ? '<span class="badge">فودافون كاش</span>' : "") +
+            (o.payment !== "cod" ? '<span class="badge">' + esc(PAY[o.payment]) + "</span>" : "") +
             '<span class="row__time">' + esc(when(o.createdAt)) + "</span>" +
           "</div>" +
         "</div>" +

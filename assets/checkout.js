@@ -136,7 +136,7 @@
         lines.push("", "المجموع: " + formatPrice(sub));
         lines.push("التوصيل: " + (ship > 0 ? formatPrice(ship) : "مجاني"));
         lines.push("الإجمالي: " + formatPrice(sub + ship));
-        lines.push("الدفع: " + (payment === "cod" ? "كاش عند الاستلام" : "فودافون كاش"));
+        lines.push("الدفع: " + ({ cod: "كاش عند الاستلام", vodafone: "محفظة إلكترونية", instapay: "إنستا باي" }[payment] || payment));
         lines.push("", "الاسم: " + name, "المنطقة: " + area);
 
         cartClear();

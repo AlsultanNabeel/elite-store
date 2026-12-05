@@ -187,7 +187,7 @@ service cloud.firestore {
       let n = d.items is list ? d.items.size() : 0;
       return d.keys().hasOnly(eliteKeys()) && d.keys().hasAll(eliteKeys())
           && d.status == 'new' && d.tracking == ''
-          && d.payment in ['cod', 'vodafone']
+          && d.payment in ['cod', 'vodafone', 'instapay']
           && d.items is list && n > 0 && n <= 8
           && eliteLineOk(d.items, 0) && eliteLineOk(d.items, 1)
           && eliteLineOk(d.items, 2) && eliteLineOk(d.items, 3)

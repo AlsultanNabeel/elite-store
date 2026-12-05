@@ -127,7 +127,7 @@
   var SET_KEYS = { storeName: "اسم المتجر", storeLatin: "الاسم بالإنجليزي", deliveryText: "مواعيد التوصيل", heroKicker: "السطر فوق العنوان", heroTitle: "العنوان الكبير",
     heroTagline: "الجملة تحت العنوان", offersTitle: "عنوان العروض", offersText: "جملة العروض",
     catalogTitle: "عنوان المنتجات", catalogText: "جملة المنتجات", aboutTitle: "عنوان «عن طيبات الدار»", aboutText: "نص «عن طيبات الدار»", footText: "جملة الفوتر",
-    shippingRates: "مناطق التوصيل" };
+    shippingRates: "مناطق التوصيل", vodafone: "رقم المحفظة", instapay: "إنستا باي" };
   var SET_NUMS = { shippingDefault: "سعر التوصيل لأي منطقة تانية", freeShipOver: "توصيل مجاني فوق" };
   var fileSettings = null;
   function buildSettings() {

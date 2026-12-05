@@ -211,6 +211,13 @@
       b.textContent = voda;
       (b.closest("[data-pay-row]") || b).hidden = !voda;
     });
+    // InstaPay: shown while enabled, even before its number is set
+    var insta = s.instapayEnabled !== false;
+    document.querySelectorAll("[data-pay-row=instapay]").forEach(function (r) { r.hidden = !insta; });
+    document.querySelectorAll("[data-pay-instapay]").forEach(function (b) {
+      b.textContent = s.instapay ? s.instapay : (b.closest("label") ? "" : "الرقم بنبعتهولك على واتساب");
+    });
+    document.querySelectorAll("[data-copy-instapay]").forEach(function (c) { c.hidden = !s.instapay; });
     document.querySelectorAll("[data-pay-note]").forEach(function (n) {
       n.textContent = s.payNote || "";
       n.hidden = !s.payNote;

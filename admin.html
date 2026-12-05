@@ -369,11 +369,16 @@
     <div data-spanel="pay" hidden>
       <div class="field"><label class="check"><input type="checkbox" id="sCod" checked> كاش عند الاستلام</label></div>
       <div class="field">
-        <label for="sVodafone">رقم فودافون كاش</label>
+        <label for="sVodafone">رقم المحفظة الإلكترونية</label>
         <input id="sVodafone" type="text" inputmode="tel" placeholder="01096945066">
-        <small>فاضي = فودافون كاش يختفي من الموقع.</small>
+        <small>فاضي = المحفظة تختفي من الموقع.</small>
       </div>
-      <div class="field"><label for="sPayNote">ملاحظة تحت طرق الدفع</label><textarea id="sPayNote" placeholder="لو دفعت فودافون كاش ابعت صورة التحويل على واتساب."></textarea></div>
+      <div class="field"><label class="check"><input type="checkbox" id="sInstaOn" checked> إنستا باي</label></div>
+      <div class="field">
+        <label for="sInstapay">رقم أو حساب إنستا باي</label>
+        <input id="sInstapay" type="text" placeholder="فاضي = بيظهر «الرقم بنبعتهولك على واتساب»">
+      </div>
+      <div class="field"><label for="sPayNote">ملاحظة تحت طرق الدفع</label><textarea id="sPayNote" placeholder="لو دفعت بالمحفظة أو إنستا باي ابعت صورة التحويل على واتساب."></textarea></div>
     </div>
 
     <div data-spanel="contact" hidden>
@@ -479,7 +484,7 @@
     </div>
 
     <div class="field field--row">
-      <div><label for="mPay">الدفع</label><select id="mPay"><option value="cod">كاش</option><option value="vodafone">فودافون كاش</option></select></div>
+      <div><label for="mPay">الدفع</label><select id="mPay"><option value="cod">كاش</option><option value="vodafone">محفظة إلكترونية</option><option value="instapay">إنستا باي</option></select></div>
       <div><label for="mAddress">العنوان</label><input id="mAddress" type="text" placeholder="اختياري"></div>
     </div>
 

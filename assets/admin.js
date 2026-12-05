@@ -437,7 +437,7 @@
   var FIELDS = {
     sName: "storeName", sLatin: "storeLatin", sKicker: "heroKicker", sHeroTitle: "heroTitle", sTagline: "heroTagline",
     sWhatsapp: "whatsapp", sInstagram: "instagram", sFacebook: "facebook", sTiktok: "tiktok",
-    sVodafone: "vodafone", sPayNote: "payNote",
+    sVodafone: "vodafone", sInstapay: "instapay", sPayNote: "payNote",
     sShipRates: "shippingRates", sDelivery: "deliveryText",
     sOffersTitle: "offersTitle", sOffersText: "offersText", sCatTitle: "catalogTitle", sCatText: "catalogText",
     sAboutTitle: "aboutTitle", sAbout: "aboutText", sFoot: "footText",
@@ -497,6 +497,7 @@
     if (!("vodafone" in settings)) $("sVodafone").value = SITE.vodafone || "";
     if (!$("sShipRates").value) $("sShipRates").value = window.AREAS_FALLBACK;
     $("sCod").checked = settings.codEnabled !== false;
+    $("sInstaOn").checked = settings.instapayEnabled !== false;
 
     var today = new Date().toISOString().slice(0, 10);
     // Old days are cleaned up, except the latest one (it keeps showing until a newer one exists)
@@ -531,7 +532,7 @@
     $("setSave").disabled = true;
     setSetMsg("جاري الحفظ…", "busy");
     try {
-      var patch = { updatedAt: TS(), codEnabled: cod, whatsapp: whatsapp };
+      var patch = { updatedAt: TS(), codEnabled: cod, instapayEnabled: $("sInstaOn").checked, whatsapp: whatsapp };
       Object.keys(FIELDS).forEach(function (id) { if (FIELDS[id] !== "whatsapp") patch[FIELDS[id]] = $(id).value.trim(); });
       Object.keys(NUMBERS).forEach(function (id) { patch[NUMBERS[id]] = Math.max(0, Math.round(Number($(id).value)) || 0); });
 

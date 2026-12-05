@@ -191,7 +191,7 @@ function detail(p, images, prefix) {
     `<div><dt>التوفّر</dt><dd>${p.stock === "out" ? "خلصت الكمية" : "متوفّر"}</dd></div>`,
     p.minQty > 1 ? `<div><dt>أقل طلب</dt><dd>${num(p.minQty)} ${t(p.unit)}</dd></div>` : "",
     `<div><dt>التوصيل</dt><dd>${esc(STORE.areas.join("، "))} — 6 أكتوبر</dd></div>`,
-    `<div><dt>الدفع</dt><dd>كاش عند الاستلام أو فودافون كاش</dd></div>`
+    `<div><dt>الدفع</dt><dd>كاش عند الاستلام، محفظة إلكترونية، أو إنستا باي</dd></div>`
   ].join("");
 
   const url = `${SITE.url}/p/${encodeURIComponent(p.slug)}/`;
