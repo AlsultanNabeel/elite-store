@@ -219,8 +219,8 @@
     });
     document.querySelectorAll("[data-copy-instapay]").forEach(function (c) { c.hidden = !s.instapay; });
     document.querySelectorAll("[data-pay-note]").forEach(function (n) {
-      n.textContent = s.payNote || "";
-      n.hidden = !s.payNote;
+      if (s.payNote) n.textContent = s.payNote;
+      n.hidden = !n.textContent.trim();
     });
 
     renderStrip(s);

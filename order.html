@@ -91,6 +91,8 @@
       '<div class="ord">' +
         (params.get("new") ? '<div class="co__free" style="font-size:15px;padding:14px 16px;margin-bottom:16px;">شكرًا! طلبك وصلنا ✓ احفظ اللينك ده عشان تتابع طلبك.</div>' : "") +
         '<div class="ord__no"><span>رقم الطلب</span><b>' + esc(orderNumber(id)) + "</b></div>" +
+        (o.status === "new" && o.payment && o.payment !== "cod"
+          ? '<div class="co__free" style="margin-bottom:14px;">📸 ابعتلنا سكرين شوت التحويل على واتساب عشان نأكد طلبك.</div>' : "") +
         steps +
         (o.tracking ? '<div class="ord__track"><span>ملاحظة من طيبات الدار</span><b>' + esc(o.tracking) + "</b></div>" : "") +
         '<div class="co__box" style="margin-top:22px;">' +

@@ -138,6 +138,7 @@
         lines.push("الإجمالي: " + formatPrice(sub + ship));
         lines.push("الدفع: " + ({ cod: "كاش عند الاستلام", vodafone: "محفظة إلكترونية", instapay: "إنستا باي" }[payment] || payment));
         lines.push("", "الاسم: " + name, "المنطقة: " + area);
+        if (payment !== "cod") lines.push("", "📸 هبعتلكم سكرين شوت التحويل هنا.");
 
         cartClear();
         var wa = waLink(lines.join("\n"));
