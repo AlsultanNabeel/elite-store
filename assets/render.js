@@ -105,8 +105,7 @@
         (showParts ? '<div class="offer__parts">' + esc(partsText) + "</div>" : "") +
         (o.desc && !save ? '<p class="offer__desc">' + t(o.desc) + "</p>" : "") +
         '<div class="offer__price"><span class="price__now">' + money(o.price) + "</span>" +
-          (save ? '<del class="price__was">' + money(was) + "</del>" : "") + "</div>" +
-        (save ? '<div class="offer__save">وفّر ' + money(save) + "</div>" : "") +
+          "</div>" +
         ends +
         buyBox({ id: o.id, type: "o", name: o.title, price: o.price, unit: "", min: 1,
                  max: typeof o.maxQty === "number" && o.maxQty > 0 ? o.maxQty : null,

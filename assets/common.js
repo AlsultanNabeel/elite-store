@@ -255,7 +255,9 @@
       var btn = e.target.closest(".pay__copy");
       if (!btn) return;
       var target = btn.parentElement.querySelector("b");
-      var value = target ? target.textContent.trim() : "";
+      var text = target ? target.textContent.trim() : "";
+      var digits = text.match(/\+?\d[\d\s]{7,}\d/);
+      var value = digits ? digits[0].replace(/\s/g, "") : text;
       if (!value || !navigator.clipboard) return;
       navigator.clipboard.writeText(value).then(function () {
         var was = btn.textContent;
