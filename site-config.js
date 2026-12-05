@@ -17,7 +17,7 @@ window.SITE = {
   // Google / WhatsApp preview texts. The store name is prefixed at build time.
   headline: "خبز صحي وفواكه طازة — توصيل في ٦ أكتوبر",
   ogHeadline: "خبز حبة كاملة وأفوكادو وفواكه طازة",
-  description: "خبز حبة كاملة صحي، أفوكادو بجودة عالية وسعر منافس، تفاح وجوافة ورمان. توصيل في ٦ أكتوبر: الأحياء، غرب سوميد، المتميز وما حولها. الدفع عند الاستلام أو فودافون كاش.",
+  description: "خبز حبة كاملة صحي، أفوكادو بجودة عالية وسعر منافس، تفاح وجوافة ورمان. توصيل لكل مناطق ٦ أكتوبر بـ ٣٠ جنيه. الدفع عند الاستلام أو فودافون كاش.",
   ogDescription: "خبز حبة كاملة صحي وفواكه طازة، توصيل في ٦ أكتوبر والدفع عند الاستلام.",
   about: "خبز صحي وفواكه طازة في ٦ أكتوبر",
   city: "6th of October City",
@@ -46,7 +46,7 @@ window.SITE = {
 };
 
 // Fallback delivery areas (real list + fees come from Settings → Delivery)
-window.AREAS_FALLBACK = "الأحياء=0\nغرب سوميد=0\nالمتميز=0";
+window.AREAS_FALLBACK = "كل مناطق ٦ أكتوبر=30";
 
 window.orderNumber = function (id) {
   return (window.SITE.orderPrefix || "EF") + "-" + String(id || "").slice(-6).toUpperCase();

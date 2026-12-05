@@ -120,7 +120,9 @@
   // Site texts the file may change (no numbers, no payment/WhatsApp — those stay in Settings)
   var SET_KEYS = { deliveryText: "مواعيد التوصيل", heroKicker: "السطر فوق العنوان", heroTitle: "العنوان الكبير",
     heroTagline: "الجملة تحت العنوان", offersTitle: "عنوان العروض", offersText: "جملة العروض",
-    catalogTitle: "عنوان المنتجات", catalogText: "جملة المنتجات", aboutTitle: "عنوان «عن إيليت»", aboutText: "نص «عن إيليت»", footText: "جملة الفوتر" };
+    catalogTitle: "عنوان المنتجات", catalogText: "جملة المنتجات", aboutTitle: "عنوان «عن إيليت»", aboutText: "نص «عن إيليت»", footText: "جملة الفوتر",
+    shippingRates: "مناطق التوصيل" };
+  var SET_NUMS = { shippingDefault: "سعر التوصيل لأي منطقة تانية", freeShipOver: "توصيل مجاني فوق" };
   var fileSettings = null;
   function buildSettings() {
     if (!fileSettings) return null;
@@ -129,6 +131,20 @@
     Object.keys(SET_KEYS).forEach(function (k) {
       if (typeof fileSettings[k] === "string" && fileSettings[k].trim() && fileSettings[k].trim() !== cur[k]) { out[k] = fileSettings[k].trim(); any = true; }
     });
+    Object.keys(SET_NUMS).forEach(function (k) {
+      if (!(k in fileSettings)) return;
+      var v = Math.max(0, int(fileSettings[k]) || 0);
+      if (v !== cur[k]) { out[k] = v; any = true; }
+    });
+    // Delivery fees changed → rebuild the { area: fee } map the rules check orders against
+    if ("shippingRates" in out || "shippingDefault" in out) {
+      var rates = out.shippingRates != null ? out.shippingRates : (cur.shippingRates || "");
+      var def = "shippingDefault" in out ? out.shippingDefault : Number(cur.shippingDefault || 0);
+      out.shippingRates = rates;
+      out.shippingDefault = def;
+      out.shippingMap = {};
+      parseAreas(rates).forEach(function (a) { out.shippingMap[a.name] = a.fee == null ? def : a.fee; });
+    }
     return any ? out : null;
   }
 
@@ -136,7 +152,9 @@
     var n = { new: 0, upd: 0, same: 0, bad: 0 };
     var sp = buildSettings();
     var rows = plan.concat(offerPlan);
-    if (sp) rows = rows.concat([{ kind: "upd", name: "إعدادات الموقع", changes: Object.keys(sp).map(function (k) { return SET_KEYS[k] + ": " + sp[k]; }) }]);
+    if (sp) rows = rows.concat([{ kind: "upd", name: "إعدادات الموقع", changes: Object.keys(sp).filter(function (k) { return k !== "shippingMap"; }).map(function (k) {
+      return (SET_KEYS[k] || SET_NUMS[k]) + ": " + String(sp[k]).replace(/\n/g, "، ");
+    }) }]);
     rows.forEach(function (r) { n[r.kind]++; });
     var KIND = { new: ["جديد", "imp__new"], upd: ["تعديل", "imp__upd"], same: ["زي ما هو", "imp__same"], bad: ["مش صالح", "imp__bad"] };
     $("impPreview").innerHTML =
@@ -256,7 +274,8 @@
         });
         await ob.commit();
       }
-      if (setPatch) await A.db.collection(SITE.col.settings).doc("store").set(setPatch, { merge: true });
+      // mergeFields: the area map is replaced whole, so removed areas really go away
+      if (setPatch) await A.db.collection(SITE.col.settings).doc("store").set(setPatch, { mergeFields: Object.keys(setPatch) });
       setMsg("اتطبّق ✓ (" + todo.length + " منتج، " + offTodo.length + " عرض" + (setPatch ? "، والإعدادات" : "") + ")", "ok");
       plan = []; offerPlan = []; fileSettings = null;
       setTimeout(close, 900);
